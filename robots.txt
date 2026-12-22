@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dryvemaps.github.io/dryve/sitemap.xml
