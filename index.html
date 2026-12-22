@@ -5,19 +5,27 @@
 <meta name="google-site-verification" content="MzbfnI-jW62E2FkBaTVTX7oL65pNIeNFfxbiGh48LRs" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<!-- Favicon con el isotipo de dryve (burbuja lima con la ruta y
-     su colita completa, sobre fondo oscuro): Google Search lo lee
-     de estos enlaces absolutos (favicon.ico + PNG 48/192/512,
-     múltiplos de 48) en la raíz publicada de
-     dryvemaps.github.io/dryve/. Sin esto Google muestra el globo
-     genérico. Las copias en assets/ son las mismas para que el
-     Space también lo sirva. -->
+<!-- Favicon con el isotipo original de dryve (burbuja lima con la
+     ruta y su colita completa, más pequeña y centrada sobre el
+     fondo crema original #fcf5e2): Google Search lo lee de estos
+     enlaces absolutos (favicon.ico + PNG 48/192/512, múltiplos
+     de 48) en la raíz publicada de dryvemaps.github.io/dryve/.
+     Sin esto Google muestra el globo genérico. Las copias en
+     assets/ son las mismas para que el Space también lo sirva. -->
 <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="https://dryvemaps.github.io/dryve/favicon.ico" />
 <link rel="icon" type="image/png" sizes="48x48" href="https://dryvemaps.github.io/dryve/favicon-48.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="https://dryvemaps.github.io/dryve/favicon-192.png" />
 <link rel="icon" type="image/png" sizes="512x512" href="https://dryvemaps.github.io/dryve/favicon-512.png" />
 <link rel="shortcut icon" type="image/x-icon" href="https://dryvemaps.github.io/dryve/favicon.ico" />
-<link rel="manifest" href="data:application/octet-stream;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiIzEwMTUxYyIsImRlc2NyaXB0aW9uIjoiTWFwYSB5IG5hdmVnYWNpw7NuIGRlIGRyeXZlOiBydXRhcywgcmVwb3J0ZXMsIGdhcmFqZSB5IGhlcnJhbWllbnRhcyBkZSB2aWFqZS4iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImljb25zIjpbeyJwdXJwb3NlIjoiYW55Iiwic2l6ZXMiOiIxOTJ4MTkyIiwic3JjIjoiaWNvbi0xOTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6ImFueSIsInNpemVzIjoiNTEyeDUxMiIsInNyYyI6Imljb24tNTEyLnBuZyIsInR5cGUiOiJpbWFnZS9wbmcifSx7InB1cnBvc2UiOiJtYXNrYWJsZSIsInNpemVzIjoiNTEyeDUxMiIsInNyYyI6Imljb24tbWFza2FibGUtNTEyLnBuZyIsInR5cGUiOiJpbWFnZS9wbmcifV0sImxhbmciOiJlcyIsIm5hbWUiOiJkcnl2ZSIsIm9yaWVudGF0aW9uIjoiYW55Iiwic2NvcGUiOiIuLi8iLCJzaG9ydF9uYW1lIjoiZHJ5dmUiLCJzdGFydF91cmwiOiIuLi9pbmRleC5odG1sIiwidGhlbWVfY29sb3IiOiIjMTAxNTFjIn0=" />
+<!-- Manifest REAL en la raíz publicada (mismo origen en GitHub
+     Pages: /dryve/manifest.webmanifest, application/manifest+json).
+     NO apuntar a assets/manifest.webmanifest: al publicar, ese
+     archivo chico quedaba incrustado como data: URI en el HTML y
+     Chrome Android no instala una PWA con manifest data: (solo
+     dejaba crear acceso directo, «no se puede instalar esta
+     app»). El manifest de raíz trae id/start_url/scope /dryve/,
+     display standalone e iconos 192/512 any + maskable. -->
+<link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#10151c" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1463,6 +1471,42 @@
   .gp-action.equip{background:var(--accent);color:var(--accent-ink)}
   .gp-action.equipped{background:var(--panel-3);color:#7ee2a3;border:1.5px solid rgba(34,197,94,.55)}
   .gp-action.cant{background:var(--panel-3);color:var(--muted)}
+  .gp-stage canvas.car3d-canvas{
+    width:min(330px,88%);height:auto;aspect-ratio:1;display:block;
+    filter:drop-shadow(0 16px 18px rgba(0,0,0,.45));
+  }
+  .gp-colors{margin-top:20px}
+  .gp-colors-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .gp-colors-title{font-size:16.5px;font-weight:800;letter-spacing:-.2px}
+  .gp-colors-name{font-size:13.5px;font-weight:700;color:var(--muted);text-align:right}
+  .gp-swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .gp-swatch{
+    position:relative;flex:0 0 auto;width:47px;height:47px;border-radius:50%;
+    border:2px solid rgba(0,0,0,.22);padding:0;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .14s ease;
+  }
+  .gp-swatch:active{transform:scale(.9)}
+  .gp-swatch.sel{border-color:var(--text);
+    box-shadow:0 0 0 3px var(--panel),0 0 0 5.5px var(--text)}
+  .gp-swatch .wicon{display:flex;pointer-events:none}
+  .gp-swatch-custom{background:var(--panel-3);color:var(--text);overflow:hidden}
+  .gp-swatch-custom input[type="color"]{
+    position:absolute;inset:0;width:100%;height:100%;opacity:0;
+    border:none;padding:0;cursor:pointer;
+  }
+  .gp-colors-note{color:var(--muted);font-weight:600;font-size:13.5px;
+    line-height:1.45;margin:12px 0 0}
+  .car-card .cc-stage .cc-3dwrap{display:flex;align-items:center;justify-content:center;width:100%}
+  .car-card .cc-stage img.cc-3d{
+    width:172px;height:172px;object-fit:contain;display:block;
+    filter:drop-shadow(0 10px 12px rgba(0,0,0,.5));
+  }
+  #btn-locate.following{color:var(--accent-ink)!important;
+    background:var(--accent)!important;border-radius:50%}
+  @media (prefers-reduced-motion: reduce){
+    .gp-swatch{transition:none}
+  }
   .earn-strip{
     display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0 4px;
   }
@@ -3727,6 +3771,12 @@ function fmtDist(m){
 /* ================= estado ================= */
 var map = null;
 var userLoc = null;          // {lat,lng}
+/* seguimiento automático sin ruta: el mapa sigue el carro solo
+   mientras avanza; arrastrar el mapa lo pausa un rato y tocar
+   «Mi ubicación» lo reactiva al instante */
+var freeFollow = {on:false, pausedUntil:0, zoomSm:null, lastZoomSet:null,
+                  userZoomUntil:0, bearingSm:null, bearingHoldUntil:0,
+                  announced:false};
 var userMarker = null;
 var watchId = null;
 var destMarker = null;
@@ -4197,7 +4247,51 @@ function buildSatelliteStyle(){
     sources: sources,
     layers: [
       {id:"bg", type:"background", paint:{"background-color":"#10151c"}},
-      {id:"sat", type:"raster", source:"sat"}
+      {id:"sat", type:"raster", source:"sat", paint:{
+        /* máxima nitidez: teselas retina 512@2x, remuestreo lineal,
+           fundido corto para que no se vea borroso al cargar y un
+           pelín de contraste/color para que se lea como foto real */
+        "raster-resampling": "linear",
+        "raster-fade-duration": 120,
+        "raster-contrast": 0.06,
+        "raster-saturation": 0.12,
+        "raster-brightness-min": 0.02
+      }},
+      /* calles encima de la foto, como el híbrido de Google Maps:
+         se ve el satélite y aun así se lee por dónde va la vía */
+      {id:"sat-roads-casing", type:"line", source:"openmaptiles",
+       "source-layer":"transportation", minzoom:12,
+       filter:["all",
+         ["!=",["get","brunnel"],"tunnel"],
+         ["in",["get","class"],["literal",
+           ["motorway","trunk","primary","secondary","tertiary",
+            "minor","service"]]]],
+       layout:{"line-cap":"round","line-join":"round"},
+       paint:{
+         "line-color":"rgba(18,24,18,.5)",
+         "line-width":["interpolate",["linear"],["zoom"],
+           12,1.6, 15,4.4, 18,10, 20,19],
+         "line-opacity":["interpolate",["linear"],["zoom"],
+           12,0.35, 15,0.55, 18,0.7]
+       }},
+      {id:"sat-roads", type:"line", source:"openmaptiles",
+       "source-layer":"transportation", minzoom:12,
+       filter:["all",
+         ["!=",["get","brunnel"],"tunnel"],
+         ["in",["get","class"],["literal",
+           ["motorway","trunk","primary","secondary","tertiary",
+            "minor","service"]]]],
+       layout:{"line-cap":"round","line-join":"round"},
+       paint:{
+         "line-color":["match",["get","class"],
+           ["motorway","trunk"],"#ffd60a",
+           "primary","#fff0a8",
+           "#ffffff"],
+         "line-width":["interpolate",["linear"],["zoom"],
+           12,0.7, 15,2.4, 18,7, 20,14.5],
+         "line-opacity":["interpolate",["linear"],["zoom"],
+           12,0.4, 15,0.6, 18,0.78]
+       }}
     ].concat(labels)
   };
 }
@@ -4388,7 +4482,10 @@ function initMap(style){
     center: [-82.4309, 8.4273],
     zoom: 12.6,
     minZoom: 3,
-    maxZoom: 19,
+    maxZoom: 20,
+    /* retina de verdad: el canvas a la densidad completa de la
+       pantalla, para que el satélite se vea fino y no lavado */
+    pixelRatio: Math.min(window.devicePixelRatio || 1, 3),
     attributionControl: false,
     pitch: mapView3D ? 58 : 0,
     maxPitch: 65,
@@ -4429,7 +4526,14 @@ function initMap(style){
       nav.follow = false;
       navSetFollowPadding(false);
       $("#nav-recenter").classList.add("attention");
+    } else if (freeFollow.on){
+      /* moviste el mapa a mano: deja de seguirte un rato para no
+         pelear contigo; si sigues avanzando, vuelve solo */
+      setFreeFollow(false, 15000);
     }
+  });
+  map.on("rotatestart", function(){
+    if (freeFollow.on) freeFollow.bearingHoldUntil = Date.now() + 15000;
   });
   map.on("click", function(e){
     if (Date.now() < suppressMapClickUntil) return;
@@ -4486,12 +4590,9 @@ function initMap(style){
     $("#loader").classList.add("gone");
     if (layerMode === "satellite" && !satFallback && e && e.sourceId === "sat"){
       satFallback = true;
-      try{
-        var src = map.getSource("sat");
-        if (src && src.setTiles){
-          src.setTiles(["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"]);
-        }
-      }catch(err){}
+      /* reconstruir el estilo entero: el respaldo Esri usa teselas
+         256 y si se queda el tileSize 512 de Mapbox se ve borroso */
+      try{ applyMapStyle(); }catch(err){}
       setAttribution();
       toast("El satélite de Mapbox no cargó: usando satélite de respaldo", 4200);
     }
@@ -7258,6 +7359,8 @@ function drawRoutes(fit){
 }
 function fitRoute(){
   if (!map || !routeState) return;
+  if (typeof setFreeFollow === "function" && freeFollow.on)
+    setFreeFollow(false, 15000);
   var bounds = new maplibregl.LngLatBounds();
   bounds.extend([routeState.origin.lng, routeState.origin.lat]);
   bounds.extend([routeState.place.lng, routeState.place.lat]);
@@ -9168,6 +9271,8 @@ function showList(title, sub, places){
 
 function flyToPlace(place){
   if (!map) return;
+  if (typeof setFreeFollow === "function" && freeFollow.on)
+    setFreeFollow(false, 15000);
   var wide = window.innerWidth >= 860;
   map.flyTo({
     center: [place.lng, place.lat],
@@ -11064,10 +11169,14 @@ function gpsFrame(nowMs){
     }
     updateNavArrowRotation();
     if (nav.follow && map) navCameraFrame(dtF);
-  } else if (userMarker){
-    var d2 = ownDisplayPoint(gps.disp.lat, gps.disp.lng);
-    userMarker.setLngLat([d2.lng, d2.lat]);
-    updateUserCarRotation();
+  } else {
+    if (userMarker){
+      var d2 = ownDisplayPoint(gps.disp.lat, gps.disp.lng);
+      userMarker.setLngLat([d2.lng, d2.lat]);
+      updateUserCarRotation();
+    }
+    /* sin ruta programada el mapa también sigue el carro solo */
+    freeFollowFrame(dtF);
   }
   updateSpeedUI();
   gpsRaf = requestAnimationFrame(gpsFrame);
@@ -11383,6 +11492,78 @@ function updateUserCarRotation(){
   var rot = userMarker.getElement().querySelector(".uc-rot");
   if (rot) rot.style.transform = "rotate(" + yaw + "deg)";
 }
+function syncLocateBtn(){
+  var b = $("#btn-locate");
+  if (!b) return;
+  var navOn = typeof nav !== "undefined" && nav && nav.active;
+  b.classList.toggle("following", !!freeFollow.on && !navOn);
+  b.setAttribute("aria-label", freeFollow.on && !navOn
+    ? "El mapa te está siguiendo: toca para centrar en ti"
+    : "Mi ubicación");
+}
+function setFreeFollow(on, pauseMs){
+  freeFollow.on = !!on;
+  if (on){
+    freeFollow.pausedUntil = 0;
+    freeFollow.zoomSm = map ? map.getZoom() : null;
+    freeFollow.lastZoomSet = null;
+    freeFollow.userZoomUntil = 0;
+    freeFollow.bearingSm = map ? map.getBearing() : null;
+    freeFollow.bearingHoldUntil = 0;
+  } else if (pauseMs){
+    freeFollow.pausedUntil = Date.now() + pauseMs;
+  }
+  syncLocateBtn();
+}
+/* seguimiento automático sin ruta, cuadro a cuadro sobre la posición
+   dibujada (la misma suavidad que en navegación): en cuanto el carro
+   avanza, el mapa se mueve solo con él, rumbo hacia arriba y zoom
+   según la velocidad. Arrastrar el mapa lo pausa 15 s; el zoom a
+   mano se respeta 20 s; caminando o en bici solo centra, sin girar. */
+function freeFollowFrame(dtF){
+  if (!map || !gps.disp || watchId === null) return;
+  if (typeof nav !== "undefined" && nav && nav.active) return;
+  var speed = gps.speed || 0;
+  if (!freeFollow.on){
+    if (speed > 2.2 && Date.now() >= freeFollow.pausedUntil){
+      setFreeFollow(true);
+      if (!freeFollow.announced){
+        freeFollow.announced = true;
+        toast("dryve te sigue solo mientras avanzas, sin mover el mapa", 3400);
+      }
+    } else return;
+  }
+  var disp = ownDisplayPoint(gps.disp.lat, gps.disp.lng) || gps.disp;
+  var kmh = speed * 3.6, zoomT;
+  if (presenceMode === "walk") zoomT = 17.6;
+  else if (presenceMode === "bike") zoomT = 16.9;
+  else zoomT = kmh > 78 ? 15.9 : kmh > 48 ? 16.6 : kmh > 24 ? 17.1 : 17.45;
+  if (freeFollow.zoomSm == null) freeFollow.zoomSm = map.getZoom();
+  if (freeFollow.lastZoomSet != null &&
+      Math.abs(map.getZoom() - freeFollow.lastZoomSet) > 0.4)
+    freeFollow.userZoomUntil = Date.now() + 20000;
+  var zoom = map.getZoom();
+  if (speed > 1.2 && Date.now() > freeFollow.userZoomUntil){
+    freeFollow.zoomSm += (zoomT - freeFollow.zoomSm) *
+      (1 - Math.exp(-dtF / 1.6));
+    zoom = freeFollow.zoomSm;
+  } else {
+    freeFollow.zoomSm = zoom;
+  }
+  freeFollow.lastZoomSet = zoom;
+  var bearing = map.getBearing();
+  if (presenceMode === "car" && speed > 2.2 && gps.dispHeading != null &&
+      Date.now() > freeFollow.bearingHoldUntil){
+    if (freeFollow.bearingSm == null) freeFollow.bearingSm = bearing;
+    freeFollow.bearingSm = angleLerp(freeFollow.bearingSm,
+      gps.dispHeading, 1 - Math.exp(-dtF / 0.9));
+    bearing = freeFollow.bearingSm;
+  } else {
+    freeFollow.bearingSm = bearing;
+  }
+  map.jumpTo({center: [disp.lng, disp.lat], bearing: bearing, zoom: zoom});
+  updateUserCarRotation();
+}
 var homeHadLoc = false;
 function setUserLoc(lat, lng, heading, speed){
   if (!homeHadLoc){
@@ -11424,7 +11605,7 @@ function setUserLoc(lat, lng, heading, speed){
       markerOpts = {element:el, anchor:"bottom", offset:bubbleOffset(56)};
     } else if (wantKind === "car"){
       el.className = "user-car";
-      var equippedCar = carById(garageState.equipped) || CARS[0];
+      var equippedCar = paintedCar(carById(garageState.equipped) || CARS[0]);
       userCar3D = createCar3D(equippedCar, 92, {mapView: true});
       if (userCar3D){
         el.appendChild(userCar3D.canvas);
@@ -11444,6 +11625,7 @@ function setUserLoc(lat, lng, heading, speed){
   $("#btn-locate").classList.add("active");
 }
 function locate(fly){
+  if (fly) setFreeFollow(true);
   if (!("geolocation" in navigator)){
     toast("Este dispositivo no comparte ubicación con el navegador.");
     return;
@@ -11465,7 +11647,7 @@ function locate(fly){
           center:[flyPt.lng, flyPt.lat],
           zoom: Math.max(map.getZoom(), 15.5), duration: 1100
         });
-        toast("Ahí estás");
+        toast("Ahí estás · el mapa te sigue solo");
       }
       first = false;
     },
@@ -11481,6 +11663,7 @@ function locate(fly){
   );
 }
 $("#btn-locate").addEventListener("click", function(){
+  setFreeFollow(true);
   if (userLoc && map){
     var locPt = ownDisplayPoint(userLoc.lat, userLoc.lng);
     map.flyTo({center:[locPt.lng, locPt.lat], zoom:Math.max(map.getZoom(),15.5), duration:900});
@@ -11690,7 +11873,7 @@ function fillNavArrowEl(el){
   }
   el.className = "nav-arrow-marker";
   if (garageState.equipped !== "arrow"){
-    navCar3D = createCar3D(carById(garageState.equipped) || CARS[0], 112, {mapView: true});
+    navCar3D = createCar3D(paintedCar(carById(garageState.equipped) || CARS[0]), 112, {mapView: true});
     if (navCar3D){ el.appendChild(navCar3D.canvas); return; }
   }
   el.innerHTML = '<div class="na-rot">' + vehicleSVG() + '</div>';
@@ -12165,6 +12348,7 @@ function startNavigation(){
   $("#nav-mute").innerHTML = wicon(nav.voiceOn ? "volume" : "volumeOff", 26);
   $("#nav-mute").setAttribute("aria-label", nav.voiceOn ? "Silenciar voz" : "Activar voz");
   icons();
+  setFreeFollow(false);
   navSetFollowPadding(true);
   gpsStartLoop();
   if (originMarker){ originMarker.remove(); originMarker = null; }
@@ -12215,6 +12399,7 @@ function stopNavigation(backToRoute){
   if (navCar3D){ navCar3D.dispose(); navCar3D = null; }
   navSetFollowPadding(false);
   nav = null;
+  setFreeFollow(false);
   document.body.classList.remove("nav-on");
   speedUIState = "";
   updateSpeedUI();
@@ -12843,6 +13028,65 @@ if (garageState.equipped !== "arrow" && garageState.owned.indexOf(garageState.eq
 }
 garageState.totalKm = garageState.totalKm || 0;
 garageState.trips = garageState.trips || 0;
+/* color elegido para cada carro {carId:"#rrggbb"}: se guarda con el
+   garaje (y viaja a la cuenta) y pinta el 3D del mapa, el de
+   navegación, la vista previa y lo que ven los demás conductores */
+function validCarColor(v){
+  return (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v))
+    ? v.toLowerCase() : null;
+}
+function cleanCarColors(obj){
+  var out = {};
+  if (obj && typeof obj === "object"){
+    Object.keys(obj).forEach(function(id){
+      var c = validCarColor(obj[id]);
+      if (c && carById(id)) out[id] = c;
+    });
+  }
+  return out;
+}
+garageState.colors = cleanCarColors(garageState.colors);
+var CAR_PAINTS = [
+  {name:"Rojo carrera", hex:"#e63b2e"},
+  {name:"Naranja", hex:"#ff7a1a"},
+  {name:"Amarillo", hex:"#ffd60a"},
+  {name:"Verde lima", hex:"#84cc16"},
+  {name:"Verde", hex:"#22c55e"},
+  {name:"Turquesa", hex:"#0e9594"},
+  {name:"Celeste", hex:"#05a8d7"},
+  {name:"Azul", hex:"#2563eb"},
+  {name:"Morado", hex:"#7c3aed"},
+  {name:"Rosa", hex:"#f15bb5"},
+  {name:"Blanco", hex:"#f8fafc"},
+  {name:"Plata", hex:"#c7d3df"},
+  {name:"Gris", hex:"#64748b"},
+  {name:"Negro", hex:"#14161c"},
+  {name:"Dorado", hex:"#c9a227"},
+  {name:"Café", hex:"#8a5a33"}
+];
+function carPaintName(hex){
+  hex = validCarColor(hex);
+  if (!hex) return "";
+  for (var i = 0; i < CAR_PAINTS.length; i++)
+    if (CAR_PAINTS[i].hex === hex) return CAR_PAINTS[i].name;
+  return "Color tuyo";
+}
+function carPaint(car){
+  return (car && garageState.colors[car.id]) || (car && car.color);
+}
+/* copia del carro con su pintura puesta: el techo sigue a la pintura
+   solo si era del mismo color; techos blancos/de acento, franjas y
+   caja de camión conservan su color de fábrica */
+function paintedCar(car, override){
+  if (!car) return car;
+  var paint = validCarColor(override) || carPaint(car);
+  if (!paint || paint === car.color) return car;
+  var copy = Object.assign({}, car);
+  copy.color = paint;
+  if (car.roof && validCarColor(car.roof) === validCarColor(car.color))
+    copy.roof = paint;
+  return copy;
+}
 function saveGarage(){ store("dryve.garage", garageState); }
 function fmtPts(n){
   return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -13587,25 +13831,40 @@ function buildCarModel(car){
   /* modelo 3D según el tipo de carrocería (body en HW Cars) */
   var cat = car.body || car.cat, tier = car.tier || 1;
   var g = new THREE.Group();
-  function M(color, rough, metal, emissive, ei){
-    var m = new THREE.MeshStandardMaterial({
+  function M(color, rough, metal, emissive, ei, phys){
+    var opts = {
       color: new THREE.Color(color), roughness: rough == null ? 0.42 : rough,
-      metalness: metal == null ? 0.08 : metal, flatShading: true
-    });
+      metalness: metal == null ? 0.08 : metal, flatShading: !phys
+    };
+    var m = phys
+      ? new THREE.MeshPhysicalMaterial(Object.assign(opts, {
+          clearcoat: 0.9, clearcoatRoughness: 0.16,
+          envMapIntensity: 1.15
+        }))
+      : new THREE.MeshStandardMaterial(opts);
     if (emissive){ m.emissive = new THREE.Color(emissive); m.emissiveIntensity = ei || 0.6; }
     return m;
   }
-  var paint = M(car.color, 0.34, 0.12);
-  var paintDark = M(shade(car.color, -22), 0.45, 0.08);
-  var roofMat = M(car.roof || car.color, 0.34, 0.12);
-  var accent = M(car.accent || shade(car.color, 35), 0.4, 0.1);
-  var glass = M("#2a4258", 0.14, 0.35);
-  var dark = M("#1d232b", 0.7, 0.05);
-  var chrome = M("#c7d3df", 0.25, 0.7);
-  var tire = M("#14181d", 0.9, 0);
-  var rim = M(tier >= 4 ? (car.accent || "#ffd60a") : "#aeb9c4", 0.3, 0.6);
-  var lightF = M("#fff3c4", 0.3, 0, "#ffdf8a", 0.75);
-  var lightR = M("#ff2d20", 0.3, 0, "#ff2d20", 0.65);
+  /* pintura de carro de verdad: capa transparente brillante sobre el
+     color, cristal oscuro pulido y cromo metálico que refleja el
+     entorno (RoomEnvironment en createCar3D) */
+  var paint = M(car.color, 0.32, 0.15, null, 0, true);
+  var paintDark = M(shade(car.color, -22), 0.42, 0.1, null, 0, true);
+  var roofMat = M(car.roof || car.color, 0.32, 0.15, null, 0, true);
+  var accent = M(car.accent || shade(car.color, 35), 0.36, 0.12, null, 0, true);
+  var glass = M("#2a4a66", 0.12, 0.15, null, 0, true);
+  glass.clearcoat = 1; glass.clearcoatRoughness = 0.06;
+  glass.envMapIntensity = 1.6;
+  var dark = M("#1d232b", 0.65, 0.08);
+  var chrome = M("#d7e1ea", 0.2, 0.75);
+  chrome.envMapIntensity = 1.3;
+  var tire = M("#14181d", 0.95, 0);
+  var rim = M(tier >= 4 ? (car.accent || "#ffd60a") : "#c3cedb", 0.3, 0.55);
+  rim.envMapIntensity = 1.2;
+  var lightF = M("#fff3c4", 0.25, 0, "#ffdf8a", 0.9);
+  var lightR = M("#ff2d20", 0.25, 0, "#ff2d20", 0.85);
+  var drl = M("#ffffff", 0.25, 0, "#eaf6ff", 1.1);
+  var plateMat = M("#f4f7fa", 0.5, 0.05);
   var interior = M(car.interior || "#3a2e28", 0.8, 0);
 
   function box(w, h, d, mat, x, y, z, rx, ry, rz){
@@ -13635,7 +13894,7 @@ function buildCarModel(car){
     var depth = Math.max(0.1, width - bevel * 2);
     var geo = new THREE.ExtrudeGeometry(shape, {
       depth: depth, steps: 1, bevelEnabled: true,
-      bevelThickness: bevel, bevelSize: bevel * 0.85, bevelSegments: 2
+      bevelThickness: bevel, bevelSize: bevel * 0.85, bevelSegments: 3
     });
     geo.translate(0, 0, -depth / 2);
     geo.rotateY(Math.PI / 2); /* frente +x del perfil -> -Z del mundo */
@@ -13643,20 +13902,106 @@ function buildCarModel(car){
     g.add(mesh); return mesh;
   }
   function wheel(x, z, r, w){
-    cyl(r, r, w, tire, x, r, z, 0, 0, Math.PI / 2, 22);
-    cyl(r * 0.58, r * 0.58, w + 0.025, rim, x, r, z, 0, 0, Math.PI / 2, 18);
-    cyl(r * 0.2, r * 0.2, w + 0.05, dark, x, r, z, 0, 0, Math.PI / 2, 12);
+    var grp = new THREE.Group();
+    grp.position.set(x, r, z);
+    g.add(grp);
+    var out = x > 0 ? 1 : (x < 0 ? -1 : 0);
+    function part(mesh, px){
+      if (px) mesh.position.x = px;
+      grp.add(mesh); return mesh;
+    }
+    var tireMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(r, r, w, 30), tire);
+    tireMesh.rotation.z = Math.PI / 2;
+    part(tireMesh);
+    if (out){
+      /* flanco redondeado del neumático */
+      var side = new THREE.Mesh(
+        new THREE.TorusGeometry(r * 0.8, r * 0.2, 10, 30), tire);
+      side.rotation.y = Math.PI / 2;
+      part(side, out * (w / 2 - 0.03));
+    }
+    /* disco de freno tras los radios */
+    var disc = new THREE.Mesh(
+      new THREE.CylinderGeometry(r * 0.42, r * 0.42, w * 0.5, 22), chrome);
+    disc.rotation.z = Math.PI / 2;
+    part(disc);
+    /* rin de 5 radios con aro pulido y buje */
+    for (var i = 0; i < 5; i++){
+      var spoke = new THREE.Mesh(
+        new THREE.BoxGeometry(w * 0.55, r * 1.16, r * 0.27), rim);
+      spoke.rotation.x = i * Math.PI * 2 / 5;
+      part(spoke, out * w * 0.2);
+    }
+    if (out){
+      var lip = new THREE.Mesh(
+        new THREE.TorusGeometry(r * 0.58, 0.035, 8, 30), rim);
+      lip.rotation.y = Math.PI / 2;
+      part(lip, out * (w / 2 + 0.005));
+    }
+    var hub = new THREE.Mesh(
+      new THREE.CylinderGeometry(r * 0.17, r * 0.17, w + 0.04, 14), dark);
+    hub.rotation.z = Math.PI / 2;
+    part(hub);
+  }
+  function wheelArch(x, z, r){
+    var arch = new THREE.Mesh(
+      new THREE.TorusGeometry(r + 0.07, 0.05, 8, 22, Math.PI), dark);
+    arch.rotation.y = Math.PI / 2;
+    arch.position.set(x, r, z);
+    g.add(arch);
   }
   function wheels(L, W, r, w, frontInset, rearInset){
     var fx = L / 2 - frontInset, rx2 = -L / 2 + rearInset, sx = W / 2 - w / 2 + 0.035;
     wheel(sx, -fx, r, w); wheel(-sx, -fx, r, w);
     wheel(sx, -rx2, r, w); wheel(-sx, -rx2, r, w);
+    wheelArch(W / 2 + 0.01, -fx, r); wheelArch(-(W / 2 + 0.01), -fx, r);
+    wheelArch(W / 2 + 0.01, -rx2, r); wheelArch(-(W / 2 + 0.01), -rx2, r);
   }
   function lights(L, W, noseY, deckY){
-    box(0.36, 0.14, 0.07, lightF, W / 2 - 0.36, noseY, -L / 2 - 0.05);
-    box(0.36, 0.14, 0.07, lightF, -(W / 2 - 0.36), noseY, -L / 2 - 0.05);
-    box(0.38, 0.15, 0.07, lightR, W / 2 - 0.37, deckY, L / 2 + 0.05);
-    box(0.38, 0.15, 0.07, lightR, -(W / 2 - 0.37), deckY, L / 2 + 0.05);
+    [1, -1].forEach(function(side){
+      var x = side * (W / 2 - 0.36);
+      box(0.42, 0.2, 0.06, dark, x, noseY, -L / 2 - 0.04);
+      box(0.36, 0.14, 0.07, lightF, x, noseY, -L / 2 - 0.05);
+      box(0.34, 0.045, 0.075, drl, x, noseY + 0.085, -L / 2 - 0.052);
+      var xr = side * (W / 2 - 0.37);
+      box(0.44, 0.21, 0.06, dark, xr, deckY, L / 2 + 0.04);
+      box(0.38, 0.15, 0.07, lightR, xr, deckY, L / 2 + 0.05);
+      box(0.12, 0.07, 0.075, lightF, side * (W / 2 - 0.62), deckY,
+          L / 2 + 0.052);
+    });
+  }
+  function mirrorPair(W, y, z){
+    [1, -1].forEach(function(side){
+      box(0.18, 0.045, 0.045, paintDark, side * (W / 2 + 0.03), y, z);
+      box(0.26, 0.16, 0.09, paint, side * (W / 2 + 0.16), y + 0.03, z);
+      box(0.22, 0.13, 0.03, glass, side * (W / 2 + 0.16), y + 0.03,
+          z + 0.055);
+    });
+  }
+  function platePair(L, yFront, yRear){
+    box(0.52, 0.16, 0.03, plateMat, 0, yFront, -L / 2 - 0.1);
+    box(0.52, 0.16, 0.03, plateMat, 0, yRear, L / 2 + 0.1);
+  }
+  function exhaustPair(L, W, y){
+    [1, -1].forEach(function(side){
+      cyl(0.055, 0.06, 0.22, chrome, side * (W / 2 - 0.32),
+          y || 0.32, L / 2 + 0.06, Math.PI / 2, 0, 0, 14);
+      cyl(0.038, 0.038, 0.23, dark, side * (W / 2 - 0.32),
+          y || 0.32, L / 2 + 0.065, Math.PI / 2, 0, 0, 12);
+    });
+  }
+  function doorDetails(L, W, belt, zFront, zRear){
+    [1, -1].forEach(function(side){
+      var x = side * (W / 2 + 0.015);
+      box(0.03, 0.045, 0.24, chrome, x, belt - 0.17, zFront);
+      if (zRear != null)
+        box(0.03, 0.045, 0.24, chrome, x, belt - 0.17, zRear);
+      /* línea de corte de la puerta y faldón inferior */
+      box(0.015, Math.max(0.2, belt - 0.45), 0.025, dark, x,
+          (belt + 0.38) / 2, zFront + 0.45);
+      box(0.04, 0.16, L - 1.95, dark, side * (W / 2 - 0.01), 0.34, 0);
+    });
   }
   function bumpers(L, W, mat){
     box(W - 0.12, 0.17, 0.14, mat || dark, 0, 0.42, -L / 2 - 0.03);
@@ -13664,7 +14009,7 @@ function buildCarModel(car){
   }
   function shadow(L, W){
     var mesh = new THREE.Mesh(new THREE.CircleGeometry(1, 26),
-      new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: 0.34, depthWrite: false}));
+      new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: 0.16, depthWrite: false}));
     mesh.rotation.x = -Math.PI / 2;
     mesh.scale.set(W * 0.62, L * 0.56, 1);
     mesh.position.y = 0.015;
@@ -13730,6 +14075,9 @@ function buildCarModel(car){
     box(1.25, 0.17, 2.3, M("#d7dee6", 0.5, 0.1), 0, 2.56, 0.35);      /* aire en el techo */
     box(0.95, 0.24, 0.06, dark, 0, 2.32, -Lb / 2 - 0.03);             /* letrero de ruta */
     box(0.8, 0.1, 0.07, M(car.accent || "#ffd60a", 0.4, 0, car.accent || "#ffd60a", 0.8), 0, 2.32, -Lb / 2 - 0.035);
+    mirrorPair(Wb, 1.98, -Lb / 2 + 0.3);
+    platePair(Lb, 0.62, 0.72);
+    exhaustPair(Lb, Wb, 0.3);
     lights(Lb, Wb, 0.98, 1.02);
     bumpers(Lb, Wb);
     wheels(Lb, Wb, 0.44, 0.3, 1.2, 1.25);
@@ -13750,8 +14098,9 @@ function buildCarModel(car){
     profile([[0.62,1.2],[0.8,2.04],[1.82,2.07],[2.32,1.2]], 1.84, glass, 0.045);
     box(1.82, 0.09, 1.3, roofMat, 0, 2.1, -1.32);                     /* techo de la cabina */
     box(0.85, 0.24, 0.06, dark, 0, 0.82, -Lc / 2 - 0.055);             /* parrilla */
-    box(0.14, 0.34, 0.08, paintDark, 1.08, 1.55, -2.05);              /* espejos */
-    box(0.14, 0.34, 0.08, paintDark, -1.08, 1.55, -2.05);
+    mirrorPair(2.0, 1.62, -2.05);
+    platePair(Lc, 0.55, 0.66);
+    exhaustPair(Lc, Wc, 0.3);
     lights(Lc, 2.0, 0.92, 0.88);
     bumpers(Lc, 2.0);
     var sxc = Wc / 2 - 0.13;
@@ -13776,6 +14125,10 @@ function buildCarModel(car){
     box(0.36, 0.15, 0.07, lightF, -(Wv / 2 - 0.36), 0.86, -Lv / 2 - 0.05);
     box(0.15, 0.52, 0.07, lightR, Wv / 2 - 0.2, 1.18, Lv / 2 + 0.05);
     box(0.15, 0.52, 0.07, lightR, -(Wv / 2 - 0.2), 1.18, Lv / 2 + 0.05);
+    mirrorPair(Wv, 1.34, -1.58);
+    doorDetails(Lv, Wv, 1.06, -0.85, 0.15);
+    platePair(Lv, 0.55, 0.72);
+    exhaustPair(Lv, Wv, 0.3);
     bumpers(Lv, Wv);
     wheels(Lv, Wv, 0.37, 0.26, 0.95, 0.95);
     return g;
@@ -13797,9 +14150,12 @@ function buildCarModel(car){
       box(0.64, 0.52, 0.64, M("#a9743f", 0.8, 0), -0.42, 1.14, 1.75, 0, 0.25);
       box(0.52, 0.44, 0.52, accent, 0.45, 1.1, 1.3, 0, -0.2);
     }
-    box(0.17, 0.12, 0.08, paint, Wp / 2 + 0.05, 1.28, -1.12);
-    box(0.17, 0.12, 0.08, paint, -(Wp / 2 + 0.05), 1.28, -1.12);
+    mirrorPair(Wp, 1.28, -1.12);
     box(0.8, 0.26, 0.06, dark, 0, 0.8, -Lp / 2 - 0.055);
+    doorDetails(Lp, Wp, beltP, -0.72, -0.02);
+    box(0.34, 0.06, 0.04, chrome, 0, 1.08, Lp / 2 + 0.02);
+    platePair(Lp, 0.55, 0.62);
+    exhaustPair(Lp, Wp, 0.32);
     lights(Lp, Wp, 0.86, 1.0);
     bumpers(Lp, Wp, tier >= 4 ? chrome : dark);
     wheels(Lp, Wp, 0.39, 0.29, 0.95, 1.0);
@@ -13819,7 +14175,7 @@ function buildCarModel(car){
     box(p.W - 0.4, 0.07, 0.09, chrome, 0, p.belt + 0.41, -0.66, 0.62);
   } else {
     profile([[p.ws,p.belt-0.05],[p.rf,p.roof],[p.rr,p.roof],[p.rw,p.belt-0.05]], p.W - 0.34, glass, 0.045);
-    box(p.W - 0.46, 0.08, (p.rf - p.rr) + 0.1, roofMat, 0, p.roof + 0.02, -(p.rf + p.rr) / 2);
+    box(p.W - 0.38, 0.08, (p.rf - p.rr) + 0.1, roofMat, 0, p.roof + 0.02, -(p.rf + p.rr) / 2);
     if (cat === "suv"){
       box(0.07, 0.07, (p.rf - p.rr) - 0.1, dark, p.W / 2 - 0.34, p.roof + 0.1, -(p.rf + p.rr) / 2);
       box(0.07, 0.07, (p.rf - p.rr) - 0.1, dark, -(p.W / 2 - 0.34), p.roof + 0.1, -(p.rf + p.rr) / 2);
@@ -13831,8 +14187,7 @@ function buildCarModel(car){
     if (car.roofBox) box(1.1, 0.3, 1.7, dark, 0, p.roof + 0.2, -(p.rf + p.rr) / 2);
     if (car.solar) box(1.35, 0.07, (p.rf - p.rr) - 0.1, M("#173a5e", 0.2, 0.4), 0, p.roof + 0.09, -(p.rf + p.rr) / 2);
   }
-  box(0.17, 0.12, 0.08, paint, p.W / 2 + 0.05, p.belt + 0.17, -(p.ws - 0.06));
-  box(0.17, 0.12, 0.08, paint, -(p.W / 2 + 0.05), p.belt + 0.17, -(p.ws - 0.06));
+  mirrorPair(p.W, p.belt + 0.17, -(p.ws - 0.06));
   if (cat === "electrico"){
     box(p.W * 0.72, 0.08, 0.06, M("#22d3ee", 0.3, 0, "#22d3ee", 0.9), 0, p.nose - 0.12, -p.L / 2 - 0.055);
   } else if (cat === "clasico"){
@@ -13841,6 +14196,11 @@ function buildCarModel(car){
     box(0.62, 0.34, 0.07, chrome, 0, p.nose - 0.38, -p.L / 2 - 0.055);
   } else {
     box(p.W * 0.44, 0.22, 0.06, dark, 0, p.nose - 0.3, -p.L / 2 - 0.055);
+    [-0.06, 0, 0.06].forEach(function(dy){
+      box(p.W * 0.42, 0.028, 0.065, chrome, 0, p.nose - 0.3 + dy,
+          -p.L / 2 - 0.058);
+    });
+    box(p.W * 0.6, 0.12, 0.05, dark, 0, 0.42, -p.L / 2 - 0.05);
   }
   if (tier >= 3 || cat === "electrico"){
     box(0.035, 0.11, p.L - 1.7, accent, p.W / 2 + 0.015, 0.68, 0.05);
@@ -13866,6 +14226,24 @@ function buildCarModel(car){
       box(0.035, 0.14, 0.75, flame2, side * (p.W / 2 + 0.02), 0.58, p.L / 2 - 0.72, 0.42);
     });
   }
+  if (cat !== "convertible"){
+    /* pilar B y marco cromado de las ventanas */
+    [1, -1].forEach(function(side){
+      box(0.03, Math.max(0.2, p.roof - p.belt - 0.04), 0.07, dark,
+          side * (p.W / 2 - 0.155), (p.roof + p.belt) / 2, 0.08);
+      box(0.025, 0.04, (p.ws - p.rw) - 0.25, chrome,
+          side * (p.W / 2 - 0.15), p.belt + 0.03, -(p.ws + p.rw) / 2);
+    });
+    if (tier >= 3 && !car.stripes &&
+        ["sedan","suv","coupe","electrico","hatchback"].indexOf(cat) !== -1)
+      box(p.W - 0.85, 0.035, (p.rf - p.rr) * 0.55, glass, 0,
+          p.roof + 0.075, -(p.rf + p.rr) / 2);          /* quemacocos */
+    box(0.04, 0.1, 0.22, paintDark, 0, p.roof + 0.08, -p.rr - 0.18,
+        -0.3);                                            /* antena aleta */
+  }
+  doorDetails(p.L, p.W, p.belt, -0.02, 0.88);
+  platePair(p.L, 0.52, p.deck - 0.42);
+  if (cat !== "electrico") exhaustPair(p.L, p.W, 0.32);
   lights(p.L, p.W, p.nose - 0.16, p.deck - 0.2);
   bumpers(p.L, p.W, cat === "clasico" ? chrome : dark);
   wheels(p.L, p.W, p.wr, p.ww, 0.88, 0.88);
@@ -13877,6 +14255,16 @@ function disposeCarModel(model){
     if (obj.material) obj.material.dispose();
   });
 }
+var carEnvTex = null;
+function carEnvironment(renderer){
+  if (carEnvTex) return carEnvTex;
+  try{
+    var pm = new THREE.PMREMGenerator(renderer);
+    carEnvTex = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+    pm.dispose();
+  }catch(e){ carEnvTex = null; }
+  return carEnvTex;
+}
 function createCar3D(car, size, opts){
   if (!car3DAvailable()) return null;
   var renderer;
@@ -13886,9 +14274,16 @@ function createCar3D(car, size, opts){
       preserveDrawingBuffer: !!(opts && opts.preserve)
     });
   } catch (e){ return null; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,
+    size > 200 ? 2.5 : 2));
   renderer.setSize(size, size, false);
   renderer.setClearColor(0x000000, 0);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  if (THREE.SRGBColorSpace)
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
   var canvas = renderer.domElement;
   canvas.className = "car3d-canvas";
   canvas.setAttribute("role", "img");
@@ -13915,14 +14310,34 @@ function createCar3D(car, size, opts){
   if (opts && opts.mapView){
     placeMapCamera(typeof viewPitch === "function" ? viewPitch() : 58);
   } else {
-    camera.position.set(2.85, 3.85, 6.95);   /* 3/4 trasero elevado */
-    camera.lookAt(0, 0.38, 0);
+    camera.position.set(3.15, 2.95, 6.55);  /* 3/4 trasero de vitrina */
+    camera.lookAt(0, 0.45, 0);
   }
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x2c3844, 0.95));
-  var key = new THREE.DirectionalLight(0xffffff, 1.9);
-  key.position.set(-4, 7, 5); scene.add(key);
-  var fill = new THREE.DirectionalLight(0xdfeaff, 0.8);
+  /* entorno de estudio: la pintura y el cristal reflejan algo real */
+  var env = carEnvironment(renderer);
+  if (env) scene.environment = env;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x2c3844, 0.5));
+  var key = new THREE.DirectionalLight(0xffffff, 2.4);
+  key.position.set(-4, 7, 5);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -4.2; key.shadow.camera.right = 4.2;
+  key.shadow.camera.top = 4.2; key.shadow.camera.bottom = -4.2;
+  key.shadow.camera.near = 1; key.shadow.camera.far = 20;
+  key.shadow.bias = -0.0004;
+  key.shadow.radius = 4;
+  scene.add(key);
+  var fill = new THREE.DirectionalLight(0xdfeaff, 0.7);
   fill.position.set(6, 3, -5); scene.add(fill);
+  var rimLight = new THREE.DirectionalLight(0xbfd9ff, 0.9);
+  rimLight.position.set(0, 4, -7); scene.add(rimLight);
+  /* suelo invisible que solo recibe la sombra real del carro */
+  var ground = new THREE.Mesh(new THREE.CircleGeometry(3.6, 32),
+    new THREE.ShadowMaterial({opacity: 0.3}));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = 0.005;
+  ground.receiveShadow = true;
+  scene.add(ground);
   var yawGroup = new THREE.Group();
   scene.add(yawGroup);
   var model = null, rafId = 0, dead = false;
@@ -13936,6 +14351,12 @@ function createCar3D(car, size, opts){
     setCar: function(next){
       if (model){ yawGroup.remove(model); disposeCarModel(model); }
       model = buildCarModel(next);
+      model.traverse(function(obj){
+        if (obj.isMesh && !(obj.material && obj.material.transparent)){
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+        }
+      });
       yawGroup.add(model);
       canvas.setAttribute("aria-label", next.name);
       renderNow();
@@ -13985,16 +14406,16 @@ function car3DSnapshot(car, yawDeg){
   var bucket = ((Math.round(yawDeg / 10) * 10) % 360 + 360) % 360;
   /* en 2D los demás carros también van acostados en vista aérea */
   var viewKey = mapView3D ? "tilt" : "top";
-  var key = car.id + "|" + bucket + "|" + viewKey;
+  var key = car.id + "|" + car.color + "|" + bucket + "|" + viewKey;
   if (car3dSnapCache[key]) return car3dSnapCache[key];
   if (!car3DAvailable()) return null;
   if (!car3dSnap){
-    car3dSnap = createCar3D(car, 128, {preserve: true, mapView: true});
+    car3dSnap = createCar3D(car, 160, {preserve: true, mapView: true});
     if (!car3dSnap) return null;
-    car3dSnapCarId = car.id;
-  } else if (car3dSnapCarId !== car.id){
+    car3dSnapCarId = car.id + "|" + car.color;
+  } else if (car3dSnapCarId !== car.id + "|" + car.color){
     car3dSnap.setCar(car);
-    car3dSnapCarId = car.id;
+    car3dSnapCarId = car.id + "|" + car.color;
   }
   car3dSnap.setMapPitch(mapView3D ? 58 : 0);
   car3dSnap.setYaw(bucket);
@@ -14005,7 +14426,7 @@ function car3DSnapshot(car, yawDeg){
   return url;
 }
 window.dryveCar3DPreview = function(carId, headingDeg, size){
-  var car = carById(carId) || CARS[0];
+  var car = paintedCar(carById(carId) || CARS[0]);
   var inst = createCar3D(car, size || 256, {preserve: true});
   if (!inst) return null;
   inst.setYaw(headingDeg || 0);
@@ -14014,10 +14435,32 @@ window.dryveCar3DPreview = function(carId, headingDeg, size){
   inst.dispose();
   return url;
 };
+/* foto 3D de vitrina (3/4 trasero) para las tarjetas del garaje:
+   mismo modelo Three.js del mapa, caché por carro y color */
+var car3dCardSnap = null, car3dCardSnapKey = null, car3dCardCache = {};
+function car3DCardSnapshot(car){
+  if (!car || !car3DAvailable()) return null;
+  var key = car.id + "|" + car.color;
+  if (car3dCardCache[key]) return car3dCardCache[key];
+  if (!car3dCardSnap){
+    car3dCardSnap = createCar3D(car, 240, {preserve: true});
+    if (!car3dCardSnap) return null;
+    car3dCardSnapKey = key;
+  } else if (car3dCardSnapKey !== key){
+    car3dCardSnap.setCar(car);
+    car3dCardSnapKey = key;
+  }
+  car3dCardSnap.setYaw(0);
+  car3dCardSnap.renderNow();
+  var url = car3dCardSnap.canvas.toDataURL("image/png");
+  if (Object.keys(car3dCardCache).length > 220) car3dCardCache = {};
+  car3dCardCache[key] = url;
+  return url;
+}
 function vehicleSVG(){
   if (garageState.equipped === "arrow") return '<span class="na-arrow">' + arrowSVG() + '</span>';
   var car = carById(garageState.equipped) || CARS[0];
-  return mapCarSVG(car);
+  return mapCarSVG(paintedCar(car));
 }
 function refreshVehicleMarkers(){
   if (nav && nav.arrowEl){
@@ -14041,7 +14484,26 @@ function renderMenuGarage(){
   } else {
     var car = carById(garageState.equipped) || CARS[0];
     nameEl.textContent = car.name;
-    prevEl.innerHTML = carSVG(car);
+    /* SVG al instante y foto 3D en cuanto haya un hueco: generar el
+       render no debe frenar la carga de la app */
+    prevEl.innerHTML = carSVG(paintedCar(car));
+    var snapKey = car.id + "|" + carPaint(car);
+    var cached = (typeof car3dCardCache !== "undefined")
+      ? car3dCardCache[snapKey] : null;
+    if (cached){
+      prevEl.innerHTML = '<img alt="" src="' + cached +
+        '" style="width:88px;height:88px;object-fit:contain;display:block">';
+    } else if (typeof car3DCardSnapshot === "function"){
+      var carId = car.id;
+      setTimeout(function(){
+        if (garageState.equipped !== carId) return;
+        var snap = car3DCardSnapshot(paintedCar(carById(carId) || car));
+        var el = $("#menu-car-preview");
+        if (snap && el && garageState.equipped === carId)
+          el.innerHTML = '<img alt="" src="' + snap +
+            '" style="width:88px;height:88px;object-fit:contain;display:block">';
+      }, 900);
+    }
   }
   updatePointsUI();
 }
@@ -14099,9 +14561,57 @@ function doGarageAction(id){
   toast(id === "arrow" ? "Flecha clásica equipada" :
     "Ahora vas en tu " + carById(id).name);
 }
+function carColorHTML(car){
+  var current = carPaint(car);
+  var isCustom = current !== car.color &&
+    !CAR_PAINTS.some(function(pt){ return pt.hex === current; });
+  function swatch(hex, label){
+    var sel = current === hex;
+    return '<button type="button" class="gp-swatch' + (sel ? " sel" : "") +
+      '" data-paint="' + hex + '" data-paint-name="' + esc(label) +
+      '" style="background:' + hex + '" aria-label="Pintar de ' +
+      esc(label.toLowerCase()) + '" aria-pressed="' + (sel ? "true" : "false") +
+      '" title="' + esc(label) + '">' +
+      (sel ? wicon("check", 22, bubbleInk(hex)) : "") + '</button>';
+  }
+  var name = current === car.color ? "Color original"
+    : carPaintName(current);
+  return '<div class="gp-colors">' +
+    '<div class="gp-colors-head"><span class="gp-colors-title">' +
+      'Color de tu carro</span>' +
+      '<span class="gp-colors-name" id="gp-color-name">' + esc(name) +
+      '</span></div>' +
+    '<div class="gp-swatches" role="group" aria-label="Colores para tu carro">' +
+      swatch(car.color, "Original") +
+      CAR_PAINTS.map(function(pt){ return swatch(pt.hex, pt.name); }).join("") +
+      '<label class="gp-swatch gp-swatch-custom' + (isCustom ? " sel" : "") +
+        '" title="Otro color" aria-label="Elegir otro color"' +
+        (isCustom ? ' style="background:' + current + '"' : "") + '>' +
+        wicon("palette", 23, isCustom ? bubbleInk(current) : null) +
+        '<input type="color" id="gp-color-custom" value="' + current +
+        '" aria-label="Elegir otro color"></label>' +
+    '</div>' +
+    '<p class="gp-colors-note">Se guarda para este carro: así se ve ' +
+      'en el mapa, navegando y para los demás conductores de dryve.</p>' +
+  '</div>';
+}
+function setCarColor(id, hex, label){
+  var car = carById(id);
+  hex = validCarColor(hex);
+  if (!car || !hex) return;
+  if (hex === validCarColor(car.color)) delete garageState.colors[id];
+  else garageState.colors[id] = hex;
+  saveGarage();
+  refreshVehicleMarkers();
+  renderGarage();
+  toast(hex === validCarColor(car.color)
+    ? "Tu " + car.name + " volvió a su color original"
+    : "Tu " + car.name + " ahora es " +
+      (label || carPaintName(hex)).toLowerCase());
+}
 function previewHTML(id){
   var act = actionFor(id);
-  var stage, badge, name, catLine, desc, catColor;
+  var stage, badge, name, catLine, desc, catColor, colorsHTML = "";
   if (id === "arrow"){
     stage = '<span class="gp-arrow">' + arrowSVG() + '</span>';
     badge = "Clásica de siempre";
@@ -14112,7 +14622,11 @@ function previewHTML(id){
   } else {
     var car = carById(id);
     var cat = carCatById(car.cat);
-    stage = carSVG(car);
+    /* vitrina 3D viva: el modelo Three.js gira despacio; el SVG
+       queda de respaldo si WebGL no está */
+    stage = '<span id="gp-3d" style="display:flex;align-items:center;justify-content:center">' +
+      carSVG(paintedCar(car)) + '</span>';
+    colorsHTML = carColorHTML(car);
     badge = car.hw
       ? "HW Cars" + (car.price === 0 ? " · Gratis" : "")
       : TIER_LABEL[car.tier] + (car.price === 0 ? " · Gratis" : "");
@@ -14131,7 +14645,7 @@ function previewHTML(id){
       '<button class="gp-action ' + act.kind + '" id="gp-action" data-car="' + id + '">' +
         wicon(act.icon, 23) + esc(act.label) +
         (act.kind === "buy" ? ' ' + wicon("coins", 24) : '') +
-      '</button>' +
+      '</button>' + colorsHTML +
     '</div>';
 }
 function cardHTML(id){
@@ -14147,7 +14661,8 @@ function cardHTML(id){
   } else {
     var car = carById(id);
     var cat = carCatById(car.cat);
-    stage = carSVG(car);
+    stage = '<span class="cc-3dwrap" data-snap-car="' + id + '">' +
+      carSVG(paintedCar(car)) + '</span>';
     if (garageState.equipped === id){ tag = "Equipado"; tagCls = " on"; }
     else if (car.price === 0){ tag = "Gratis"; tagCls = " free"; }
     else if (garageState.owned.indexOf(id) !== -1){ tag = "Tuyo"; tagCls = ""; }
@@ -14169,9 +14684,94 @@ function cardHTML(id){
         esc(btnLabel) + '</span></span>' +
     '</span></button>';
 }
+var garagePreview3D = null, garagePreviewRaf = 0, garageCardObs = null;
+function stopGaragePreview3D(){
+  if (garagePreviewRaf) cancelAnimationFrame(garagePreviewRaf);
+  garagePreviewRaf = 0;
+  if (garagePreview3D){ garagePreview3D.dispose(); garagePreview3D = null; }
+  if (garageCardObs){ garageCardObs.disconnect(); garageCardObs = null; }
+}
+function mountGaragePreview3D(){
+  stopGaragePreview3D();
+  var host = $("#gp-3d");
+  if (!host || garageSel === "arrow") return;
+  var car = carById(garageSel);
+  if (!car) return;
+  var inst = createCar3D(paintedCar(car), 360, {});
+  if (!inst) return;
+  garagePreview3D = inst;
+  host.innerHTML = "";
+  host.appendChild(inst.canvas);
+  /* gira despacio para que se vea el volumen entero; con
+     movimiento reducido queda quieto en 3/4 */
+  var reduced = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced){ inst.setYaw(-24); inst.renderNow(); return; }
+  var yaw = -24, last = performance.now();
+  function spin(now){
+    if (garagePreview3D !== inst) return;
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    yaw = (yaw + dt * 26) % 360;
+    inst.setYaw(yaw);
+    inst.renderNow();
+    garagePreviewRaf = requestAnimationFrame(spin);
+  }
+  garagePreviewRaf = requestAnimationFrame(spin);
+}
+function bindGarageColors(){
+  document.querySelectorAll(".gp-swatch[data-paint]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      setCarColor(garageSel, btn.dataset.paint, btn.dataset.paintName);
+    });
+  });
+  var custom = $("#gp-color-custom");
+  if (!custom) return;
+  /* en vivo mientras eliges, sin re-renderizar (cerraría el selector);
+     se guarda al confirmar */
+  custom.addEventListener("input", function(){
+    var car = carById(garageSel);
+    if (!car) return;
+    var hex = validCarColor(custom.value);
+    if (!hex) return;
+    if (garagePreview3D)
+      garagePreview3D.setCar(paintedCar(car, hex));
+    var nameEl = $("#gp-color-name");
+    if (nameEl) nameEl.textContent = carPaintName(hex);
+  });
+  custom.addEventListener("change", function(){
+    setCarColor(garageSel, custom.value, null);
+  });
+}
+function lazyGarageCardSnapshots(){
+  var wraps = document.querySelectorAll(".cc-3dwrap[data-snap-car]");
+  if (!wraps.length) return;
+  function fill(wrap){
+    var car = carById(wrap.dataset.snapCar);
+    if (!car) return;
+    var snap = car3DCardSnapshot(paintedCar(car));
+    if (snap)
+      wrap.innerHTML = '<img class="cc-3d" alt="" src="' + snap + '">';
+  }
+  if (!("IntersectionObserver" in window)){
+    wraps.forEach(fill);
+    return;
+  }
+  garageCardObs = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (!en.isIntersecting) return;
+      garageCardObs.unobserve(en.target);
+      fill(en.target);
+    });
+  }, {root: $("#garage-scroll"), rootMargin: "240px"});
+  wraps.forEach(function(w){ garageCardObs.observe(w); });
+}
 function renderGarage(){
   updatePointsUI();
+  stopGaragePreview3D();
   $("#garage-preview").innerHTML = previewHTML(garageSel);
+  mountGaragePreview3D();
+  bindGarageColors();
   var gpBtn = $("#gp-action");
   if (gpBtn) gpBtn.addEventListener("click", function(){ doGarageAction(gpBtn.dataset.car); });
   $("#garage-stats").innerHTML =
@@ -14240,6 +14840,7 @@ function renderGarage(){
   }
   bindCards($("#hw-section"));
   bindCards($("#garage-grid"));
+  lazyGarageCardSnapshots();
   icons();
 }
 function setGarage(open){
@@ -14251,6 +14852,7 @@ function setGarage(open){
     g.classList.add("open");
     $("#garage-scroll").scrollTop = 0;
   } else {
+    stopGaragePreview3D();
     g.setAttribute("inert", "");
     g.classList.remove("open");
   }
@@ -14878,7 +15480,7 @@ function publishPresence(){
   var pos = publishedPresencePoint();
   if (!pos) return;
   var heading = ((userHeading || 0) % 360 + 360) % 360;
-  reportsDb.collection("dryve_presence").doc(reportsUid).set({
+  var doc = {
     carId: car ? car.id : "arrow",
     category: car ? car.cat : "flecha",
     mode: presenceMode,
@@ -14886,7 +15488,15 @@ function publishPresence(){
     lng: pos.lng,
     heading: heading,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-  }).catch(function(){ /* reglas aún no activadas: sin presencia, sin inventar */ });
+  };
+  if (car) doc.carColor = carPaint(car);
+  var ref = reportsDb.collection("dryve_presence").doc(reportsUid);
+  ref.set(doc).catch(function(){
+    /* si las reglas aún no aceptan carColor, presencia sin color
+       antes que no aparecer */
+    delete doc.carColor;
+    ref.set(doc).catch(function(){});
+  });
 }
 function deletePresence(){
   if (!reportsDb || !reportsUid) return;
@@ -14904,15 +15514,17 @@ function presenceCarHTML(p, yaw){
       html: '<div class="pc-rot" style="transform:rotate(' + yaw + 'deg)">' +
         '<span class="pc-arrow">' + arrowSVG() + '</span></div>'};
   }
-  var snap = car3DSnapshot(car, yaw);
+  var painted = paintedCar(car, p.carColor);
+  var snap = car3DSnapshot(painted, yaw);
   if (snap){
     var bucket = ((Math.round(yaw / 10) * 10) % 360 + 360) % 360;
-    return {key: car.id + "|3d|" + bucket + "|" + (mapView3D ? "tilt" : "top"),
+    return {key: car.id + "|" + painted.color + "|3d|" + bucket + "|" +
+        (mapView3D ? "tilt" : "top"),
       html: '<img alt="" src="' + snap + '">'};
   }
-  return {key: car.id + "|svg|" + Math.round(yaw),
+  return {key: car.id + "|" + painted.color + "|svg|" + Math.round(yaw),
     html: '<div class="pc-rot" style="transform:rotate(' + yaw + 'deg)">' +
-      mapCarSVG(car) + '</div>'};
+      mapCarSVG(painted) + '</div>'};
 }
 function renderPresenceMarkers(){
   if (!map) return;
@@ -14999,6 +15611,7 @@ function subscribePresence(){
         list.push({
           uid: doc.id,
           carId: typeof d.carId === "string" ? d.carId : "arrow",
+          carColor: validCarColor(d.carColor),
           category: typeof d.category === "string" ? d.category : "",
           mode: PRESENCE_MODES[d.mode] ? d.mode : "car",
           lat: plat, lng: plng,
@@ -15201,6 +15814,7 @@ function accountSnapshot(){
     points: garageState.points,
     owned: garageState.owned.slice(),
     equipped: garageState.equipped,
+    carColors: cleanCarColors(garageState.colors),
     totalKm: garageState.totalKm || 0,
     trips: garageState.trips || 0,
     lastDaily: garageState.lastDaily || null,
@@ -15288,6 +15902,8 @@ function mergeCloudData(cloud){
     points: Math.max(Math.round(cloud.points || 0), local.points),
     owned: owned,
     equipped: equipped,
+    carColors: Object.assign(cleanCarColors(cloud.carColors),
+                             cleanCarColors(local.carColors)),
     totalKm: Math.max(cloud.totalKm || 0, local.totalKm),
     trips: Math.max(Math.round(cloud.trips || 0), local.trips),
     lastDaily: laterDaily(cloud.lastDaily, local.lastDaily),
@@ -15309,6 +15925,8 @@ function applyAccountData(data){
     garageState.points = data.points;
     garageState.owned = data.owned.slice();
     garageState.equipped = data.equipped;
+    garageState.colors = cleanCarColors(
+      data.carColors || garageState.colors);
     garageState.totalKm = data.totalKm;
     garageState.trips = data.trips;
     garageState.lastDaily = data.lastDaily;
@@ -19681,7 +20299,13 @@ var pwa = {
   downloading: false
 };
 if ("serviceWorker" in navigator){
-  navigator.serviceWorker.register("sw.js").then(function(reg){
+  /* sw.js va en la raíz del sitio (/dryve/sw.js): su alcance es
+     /dryve/ completo, igual que el scope del manifest, y trae
+     handler fetch. Sin eso Chrome Android no ofrece instalar,
+     solo crear acceso directo. */
+  navigator.serviceWorker.register("sw.js", {
+    scope: "./", updateViaCache: "none"
+  }).then(function(reg){
     pwa.swState = "active";
     if (reg.waiting) reg.waiting.postMessage("SKIP_WAITING");
   }).catch(function(){
@@ -19693,6 +20317,10 @@ if ("serviceWorker" in navigator){
 window.addEventListener("beforeinstallprompt", function(e){
   e.preventDefault();
   pwa.installPrompt = e;
+});
+window.addEventListener("appinstalled", function(){
+  pwa.installPrompt = null;
+  try{ store("dryve.installCard", {never: true}); }catch(e){}
 });
 function syncOfflineUI(announce){
   var off = !navigator.onLine;
