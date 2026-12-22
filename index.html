@@ -5,9 +5,10 @@
 <meta name="google-site-verification" content="MzbfnI-jW62E2FkBaTVTX7oL65pNIeNFfxbiGh48LRs" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<!-- Icono de la app: dryve-isotipo-pequeno.png exacto, escala
-     0.744 sin cambios de composición (burbuja lima con la ruta y
-     su colita completa sobre fondo crema), solo redimensionado a
+<!-- Icono de la app: dryve-logo-centrado.png exacto, escala
+     0.9672 sin cambios de composición (burbuja lima centrada, un
+     0.3 más grande, con la ruta y su colita completa sobre fondo
+     crema), solo redimensionado a
      cada tamaño: favicon.ico + PNG 48/192/512, iconos del manifest
      192/512 any + maskable y apple-touch-icon 180, en assets/ y en
      la raíz. Google Search lo lee de estos
@@ -661,8 +662,9 @@
   }
   #menu.open{transform:none;visibility:visible;transition:transform .36s cubic-bezier(.32,.9,.3,1),visibility 0s}
   #menu-scroll{overflow-y:auto;padding:0 18px;-webkit-overflow-scrolling:touch}
+  /* logo del menú achicado un 0.1 (isotipo 55→49.5, palabra 47→42.3) */
   .menu-logo{display:flex;align-items:center;gap:11px}
-  .menu-logo .word{height:47px}
+  .menu-logo .word{height:42.3px}
   .menu-logo .beta{
     font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;
     color:var(--accent-ink);background:var(--accent);border-radius:99px;padding:3px 8px;
@@ -3970,7 +3972,7 @@ function logoPin(size){
     'width="' + size + '" height="' + size + '" draggable="false" />';
 }
 $("#logo-pin").innerHTML = logoPin(36);
-$("#menu-logo-pin").innerHTML = logoPin(55);
+$("#menu-logo-pin").innerHTML = logoPin(49.5);
 
 /* ================= sonido oficial de dryve =================
    El audio que eligió Emir (extraído de su video), guardado como
@@ -4141,6 +4143,10 @@ function repaintDark(style){
     if (layer.id === "place_suburb" || layer.id === "place_other"){
       layer.maxzoom = Math.max(layer.maxzoom || 0, 16.5);
     }
+    /* etiquetas de calles y lugares siempre visibles */
+    if (layer.type === "symbol" &&
+        /^(highway_name|highway-name|place_|label_|water_name)/.test(layer.id))
+      layer.layout = Object.assign({}, layer.layout, {visibility:"visible"});
     if (layer.type === "symbol" && !/^place_/.test(layer.id) &&
         !/water|highway_name_motorway/.test(layer.id)){
       layer.paint = Object.assign({}, layer.paint, {
@@ -4218,6 +4224,9 @@ function repaintLight(style){
     if (layer.id === "highway-name-major") layer.minzoom = 11.4;
     if (layer.id === "highway-name-minor") layer.minzoom = 13.6;
     if (layer.id === "highway-name-path") layer.minzoom = 14.5;
+    if (layer.type === "symbol" &&
+        /^(highway_name|highway-name|place_|label_|water_name)/.test(layer.id))
+      layer.layout = Object.assign({}, layer.layout, {visibility:"visible"});
     if (layer.type === "symbol"){
       var isWater = /water/.test(layer.id);
       layer.paint = Object.assign({}, layer.paint, {
@@ -4244,6 +4253,7 @@ function buildSatelliteStyle(){
       if (l.type !== "symbol") return;
       if (!/^(highway_name|highway-name|place_|label_|water_name|airport)/.test(l.id)) return;
       var copy = JSON.parse(JSON.stringify(l));
+      copy.layout = Object.assign({}, copy.layout, {visibility:"visible"});
       copy.paint = Object.assign({}, copy.paint, {
         "text-color": "#ffffff",
         "text-halo-color": "rgba(8,14,10,.85)",
@@ -4252,6 +4262,44 @@ function buildSatelliteStyle(){
       });
       labels.push(copy);
     });
+  }
+  if (!labels.length){
+    /* el estilo base no cargó (red): etiquetas propias mínimas sobre
+       las teselas, para que el satélite nunca quede pelado sin
+       nombres de calles ni de lugares */
+    var labelPaint = {"text-color":"#ffffff",
+      "text-halo-color":"rgba(8,14,10,.85)","text-halo-width":1.5};
+    var nameField = ["coalesce", ["get","name:es"], ["get","name"]];
+    labels = [
+      {id:"place_label", type:"symbol", source:"openmaptiles",
+       "source-layer":"place", minzoom:8,
+       filter:["all", ["has","name"],
+         ["in",["get","class"],["literal",
+           ["city","town","village","suburb","neighbourhood"]]]],
+       layout:{"text-field":nameField, "text-font":["Noto Sans Bold"],
+         "text-size":["interpolate",["linear"],["zoom"],8,11,12,13,15,15],
+         "text-max-width":9, "text-allow-overlap":false},
+       paint:labelPaint},
+      {id:"highway_name_major", type:"symbol", source:"openmaptiles",
+       "source-layer":"transportation_name", minzoom:11.4,
+       filter:["all", ["has","name"],
+         ["in",["get","class"],["literal",
+           ["motorway","trunk","primary","secondary","tertiary"]]]],
+       layout:{"text-field":nameField, "text-font":["Noto Sans Bold"],
+         "symbol-placement":"line",
+         "text-size":["interpolate",["linear"],["zoom"],11.4,10.5,16,12.5],
+         "text-max-width":12},
+       paint:labelPaint},
+      {id:"highway_name_minor", type:"symbol", source:"openmaptiles",
+       "source-layer":"transportation_name", minzoom:13.6,
+       filter:["all", ["has","name"],
+         ["in",["get","class"],["literal",["minor","service"]]]],
+       layout:{"text-field":nameField, "text-font":["Noto Sans Regular"],
+         "symbol-placement":"line",
+         "text-size":["interpolate",["linear"],["zoom"],13.6,10,17,12],
+         "text-max-width":12},
+       paint:labelPaint}
+    ];
   }
   var sources = {
     sat: {
@@ -4386,7 +4434,17 @@ function syncAppearanceUI(){
 }
 function applyMapStyle(){
   if (!map) return;
-  map.setStyle(layerMode === "satellite" ? buildSatelliteStyle() : styleFor(layerMode));
+  /* diff:false OBLIGATORIO. Con el diff por defecto, MapLibre
+     compara el estilo actual (que incluye nuestras capas propias:
+     letreros con logos y nombres, tráfico, ruta) contra el nuevo y
+     BORRA todo lo que no esté en el nuevo, sin disparar style.load.
+     Resultado: al cambiar claro/oscuro/satélite —o al sincronizar la
+     cuenta, que también pasa por aquí— el mapa quedaba pelado, sin
+     logos, nombres ni etiquetas, en todos los modos y zooms, hasta
+     recargar. Sin diff el estilo se reconstruye entero, style.load
+     sí se dispara y ahí se restauran todas las capas propias. */
+  map.setStyle(layerMode === "satellite" ? buildSatelliteStyle() : styleFor(layerMode),
+               {diff:false});
   setAttribution();
 }
 function applySharedTheme(mode, announce){
@@ -5419,6 +5477,8 @@ var signGeoBounds = null;   // zona ya traída {s,w,n,e}
 var signGeoTimer = null;
 var signGeoSeq = 0;
 var signGeoBound = false;
+var signGeoFetching = false;
+var signGeoRetryAt = 0;
 function signSubclass(tags){
   if (!tags) return "";
   if (tags.amenity) return tags.amenity;
@@ -5536,10 +5596,16 @@ function fetchSignGeo(){
   if (!map || !map.getBounds) return;
   var z = map.getZoom();
   if (z < 11.1 || z >= 14.02) return;   // lejos: solo ciudades; cerca: teselas
+  if (signGeoFetching) return;
   var b = map.getBounds();
   var s = b.getSouth(), w = b.getWest(), n = b.getNorth(), e = b.getEast();
-  if (signGeoBounds && s >= signGeoBounds.s && n <= signGeoBounds.n &&
+  /* zona ya traída Y con letreros: nada que hacer. Si la zona se
+     marcó pero quedó vacía (Overpass caído o respuesta parcial),
+     se vuelve a pedir en vez de quedarse pelado para siempre */
+  if (signGeoBounds && signGeoData.features.length &&
+      s >= signGeoBounds.s && n <= signGeoBounds.n &&
       w >= signGeoBounds.w && e <= signGeoBounds.e) return;
+  if (!signGeoData.features.length && Date.now() < signGeoRetryAt) return;
   var padLat = (n - s) * 0.3, padLng = (e - w) * 0.3;
   s -= padLat; n += padLat; w -= padLng; e += padLng;
   if (n - s > 0.9 || e - w > 0.9) return;
@@ -5572,19 +5638,34 @@ function fetchSignGeo(){
     ");out center 700;";
   var seq = ++signGeoSeq;
   var wanted = {s:s, w:w, n:n, e:e};
+  signGeoFetching = true;
   overpassFetch(query).then(function(data){
+    signGeoFetching = false;
     if (seq !== signGeoSeq) return;
+    /* Overpass a veces responde 200 con remark de timeout y cero
+       elementos: eso es un fallo, no una zona sin lugares */
+    if (data && data.remark && !(data.elements || []).length)
+      throw new Error(data.remark);
     signGeoData = {type:"FeatureCollection", features:signGeoFeatures(data)};
     signGeoBounds = wanted;
+    if (!signGeoData.features.length)
+      signGeoRetryAt = Date.now() + 20000;
     try{
       var src = map && map.getSource("dryve-signs-geo");
       if (src) src.setData(signGeoData);
+      else if (map) addPlaceSigns();
     }catch(err){}
     bringSignsToFront();
   }).catch(function(){
-    /* sin conexión con Overpass: se quedan los letreros que haya y se
-       reintenta al mover el mapa */
-    if (seq === signGeoSeq) signGeoBounds = null;
+    signGeoFetching = false;
+    /* sin conexión con Overpass: se quedan los letreros que haya y
+       se reintenta solo en unos segundos, sin esperar a que muevas
+       el mapa */
+    if (seq === signGeoSeq){
+      signGeoBounds = null;
+      signGeoRetryAt = Date.now() + 9000;
+      setTimeout(scheduleSignGeoFetch, 9200);
+    }
   });
 }
 /* Letreros pequeños de lugares reconocidos, SIEMPRE encima de calles,
@@ -5769,6 +5850,37 @@ function addPlaceSigns(){
   }catch(e){ if (window.console) console.warn("dryve letreros", e); }
 }
 var signCursorBound = false;
+/* vigilante de letreros: logos, nombres y etiquetas NO desaparecen.
+   Si un cambio de estilo (claro/oscuro/satélite), la sincronización
+   de la cuenta o lo que sea se lleva las capas, las fuentes o las
+   imágenes de los letreros, se restauran solas en segundos; y si la
+   capa de lugares de zoom normal quedó vacía porque Overpass falló,
+   se vuelve a pedir. Mismo patrón que el vigilante de la línea. */
+var SIGN_LAYER_IDS = ["geo-brand-signs", "geo-place-signs",
+  "geo-place-signs-detail", "brand-signs", "place-signs",
+  "place-signs-detail"];
+function ensureSignLayers(){
+  if (!map || !map.getStyle) return;
+  var style;
+  try{ style = map.getStyle(); }catch(e){ return; }
+  if (!style || !style.layers) return;
+  try{
+    var missing = !map.getSource("dryve-signs-geo") ||
+      SIGN_LAYER_IDS.some(function(id){ return !map.getLayer(id); }) ||
+      (map.hasImage && !map.hasImage("sign-generico"));
+    if (missing) addPlaceSigns();
+    if (!map.getLayer("traffic-streets") &&
+        typeof drawTrafficLayer === "function")
+      drawTrafficLayer();
+    var z = map.getZoom();
+    if (z >= 11.1 && z < 14.02 && !signGeoData.features.length &&
+        !signGeoFetching && Date.now() >= signGeoRetryAt){
+      signGeoBounds = null;
+      fetchSignGeo();
+    }
+  }catch(e){}
+}
+setInterval(ensureSignLayers, 3000);
 function applyViewMode(announce){
   store("dryve.view3d", mapView3D ? "1" : "0");
   syncViewButtons();
@@ -6676,13 +6788,28 @@ function stepIcon(step){
   return "arrowUp";
 }
 
-function clearRouteLayers(){
+/* TODAS las capas de la línea de ruta: si al limpiar falta una
+   (puente/túnel), la fuente no se puede borrar y drawRoutes creía
+   que la línea seguía puesta cuando ya no estaba: la ruta
+   desaparecía sola tras un rato o al cambiar el estilo del mapa */
+var ROUTE_LAYER_IDS = ["route-alt","route-bridge-shadow","route-bridge-wall33",
+  "route-bridge-wall66","route-alt-bridge","route-main-casing",
+  "route-bridge-casing","route-tunnel-casing","route-main",
+  "route-bridge-main","route-tunnel-main","route-traffic-casing",
+  "route-bridge-traffic-casing","route-traffic","route-bridge-traffic",
+  "route-tunnel-traffic"];
+function clearRouteLayers(keepProgress){
   if (!map) return;
-  ["route-traffic","route-traffic-casing","route-main","route-main-casing","route-alt","route-done"].forEach(function(id){
+  ROUTE_LAYER_IDS.forEach(function(id){
     try{ if (map.getLayer(id)) map.removeLayer(id); }catch(e){}
   });
   try{ if (map.getSource("dryve-routes")) map.removeSource("dryve-routes"); }catch(e){}
-  try{ if (map.getSource("dryve-progress")) map.removeSource("dryve-progress"); }catch(e){}
+  if (!keepProgress){
+    ["route-done","route-done-bridge"].forEach(function(id){
+      try{ if (map.getLayer(id)) map.removeLayer(id); }catch(e){}
+    });
+    try{ if (map.getSource("dryve-progress")) map.removeSource("dryve-progress"); }catch(e){}
+  }
 }
 function clearRoute(){
   routeSeq++;
@@ -7246,13 +7373,31 @@ function drawTrafficLayer(){
     bringSignsToFront();
   }catch(e){}
 }
+var routeDrawRetry = false;
 function drawRoutes(fit){
   if (!map || !routeState) return;
-  if (map.isStyleLoaded && !map.isStyleLoaded()) return; // style.load lo redibuja
+  if (map.isStyleLoaded && !map.isStyleLoaded()){
+    /* el estilo aún carga (p. ej. tras pasar a satélite): no se
+       pierde el dibujo, se reintenta en cuanto el mapa quede listo */
+    if (!routeDrawRetry){
+      routeDrawRetry = true;
+      var retryDraw = function(){
+        if (!routeDrawRetry) return;
+        routeDrawRetry = false;
+        drawRoutes(fit);
+      };
+      if (map.once) map.once("idle", retryDraw);
+      setTimeout(retryDraw, 2500);
+    }
+    return;
+  }
   if (typeof drawBridgeLayers === "function") drawBridgeLayers();
   var data = {type:"FeatureCollection", features:routeFeatures()};
   var src = map.getSource("dryve-routes");
-  if (src){
+  var layersOk = ROUTE_LAYER_IDS.every(function(id){
+    return !!map.getLayer(id);
+  });
+  if (src && layersOk){
     src.setData(data);
     if (map.getLayer("route-main")){
       map.setPaintProperty("route-main", "line-color", routeMainColor());
@@ -7276,6 +7421,9 @@ function drawRoutes(fit){
       map.setPaintProperty("route-alt-bridge", "line-color", routeAltColor());
     }
   } else {
+    /* fuente o capas incompletas (cambio de estilo, limpieza a
+       medias): se rehace la línea entera, nunca se da por puesta */
+    clearRouteLayers(true);
     map.addSource("dryve-routes", {type:"geojson", data:data});
     /* la ruta por un puente se levanta con el tablero (elev=1,
        misma altura que el puente); por un túnel va punteada y
@@ -7387,6 +7535,23 @@ function drawRoutes(fit){
   bringSignsToFront();
   if (fit) fitRoute();
 }
+/* vigilante de la línea: con ruta activa la línea NO desaparece,
+   pase el tiempo que pase. Si un cambio de estilo, una recarga de
+   teselas o lo que sea se lleva la fuente o las capas, se redibuja
+   sola en segundos; también mientras se recalcula, la ruta anterior
+   sigue visible hasta que llega la nueva. */
+setInterval(function(){
+  if (!map || !routeState) return;
+  if (map.isStyleLoaded && !map.isStyleLoaded()) return;
+  try{
+    if (!map.getSource("dryve-routes") || !map.getLayer("route-main") ||
+        !map.getLayer("route-main-casing"))
+      drawRoutes(false);
+    if (typeof nav !== "undefined" && nav && nav.active &&
+        (!map.getSource("dryve-progress") || !map.getLayer("route-done")))
+      drawNavProgress();
+  }catch(e){}
+}, 4000);
 function fitRoute(){
   if (!map || !routeState) return;
   if (typeof setFreeFollow === "function" && freeFollow.on)
@@ -7412,14 +7577,15 @@ function routeCoords(origin, place, waypoints){
   var pts = [origin].concat(waypoints || []).concat([place]);
   return pts.map(function(p){ return p.lng + "," + p.lat; }).join(";");
 }
-function fetchRoute(place, origin, waypoints){
+function fetchRoute(place, origin, waypoints, opts){
   var bases = ROUTERS[transport] || ROUTERS.driving;
   var coords = routeCoords(origin, place, waypoints);
   var qs = "?overview=full&geometries=geojson&steps=true&alternatives=" +
-    ((waypoints && waypoints.length) ? "false" : "true");
+    (((waypoints && waypoints.length) || (opts && opts.fast)) ? "false" : "true");
   function attempt(i){
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 25000) : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); },
+      (opts && opts.fast) ? 5000 : 25000) : null;
     return fetch(bases[i] + coords + qs, {
       headers: {"Accept":"application/json"},
       signal: ctrl ? ctrl.signal : undefined
@@ -7441,14 +7607,15 @@ function fetchRoute(place, origin, waypoints){
   }
   return attempt(0);
 }
-function fetchMapboxRoute(place, origin, waypoints){
+function fetchMapboxRoute(place, origin, waypoints, opts){
   var url = "https://api.mapbox.com/directions/v5/mapbox/driving-traffic/" +
     routeCoords(origin, place, waypoints) +
-    "?alternatives=" + ((waypoints && waypoints.length) ? "false" : "true") +
+    "?alternatives=" + (((waypoints && waypoints.length) || (opts && opts.fast)) ? "false" : "true") +
     "&geometries=geojson&overview=full&steps=true&language=es" +
     "&annotations=congestion,congestion_numeric,speed,maxspeed&access_token=" + encodeURIComponent(mapboxToken);
   var ctrl = ("AbortController" in window) ? new AbortController() : null;
-  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 25000) : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); },
+    (opts && opts.fast) ? 6000 : 25000) : null;
   return fetch(url, {
     headers: {"Accept":"application/json"},
     signal: ctrl ? ctrl.signal : undefined
@@ -7494,18 +7661,51 @@ function mapboxFallbackMsg(err){
   }
   return "Mapbox no respondió ahora.";
 }
-function getRoutes(place, origin, waypoints){
+function getRoutes(place, origin, waypoints, opts){
+  if (transport === "driving" && opts && opts.fast){
+    /* recálculo rápido: sin alternativas (solo la ruta buena),
+       Mapbox con tráfico sale primero y OSRM entra en paralelo a
+       los 1,6 s si Mapbox no ha respondido; gana el primero que
+       llegue. Nada de esperar en fila a que uno falle para probar
+       el otro. */
+    return new Promise(function(resolve, reject){
+      var done = false, mapboxErr = null, osrmErr = null, osrmStarted = false;
+      function win(result){ if (!done){ done = true; resolve(result); } }
+      function maybeFail(){
+        if (!done && mapboxErr && osrmErr){
+          done = true;
+          reject(mapboxErr.noRoute && !osrmErr.noRoute ? osrmErr : mapboxErr);
+        }
+      }
+      function startOsrm(){
+        if (osrmStarted || done) return;
+        osrmStarted = true;
+        fetchRoute(place, origin, waypoints, opts).then(function(routes){
+          win({routes: routes, provider: "osrm",
+               fallbackMsg: mapboxErr ? mapboxFallbackMsg(mapboxErr) : ""});
+        }).catch(function(err){ osrmErr = err; maybeFail(); });
+      }
+      fetchMapboxRoute(place, origin, waypoints, opts).then(function(routes){
+        win({routes: routes, provider: "mapbox", fallbackMsg: ""});
+      }).catch(function(err){
+        mapboxErr = err;
+        startOsrm();
+        maybeFail();
+      });
+      setTimeout(startOsrm, 1600);
+    });
+  }
   if (transport === "driving"){
-    return fetchMapboxRoute(place, origin, waypoints).then(function(routes){
+    return fetchMapboxRoute(place, origin, waypoints, opts).then(function(routes){
       return {routes: routes, provider: "mapbox", fallbackMsg: ""};
     }).catch(function(err){
       if (err && err.noRoute) throw err;
-      return fetchRoute(place, origin, waypoints).then(function(routes){
+      return fetchRoute(place, origin, waypoints, opts).then(function(routes){
         return {routes: routes, provider: "osrm", fallbackMsg: mapboxFallbackMsg(err)};
       });
     });
   }
-  return fetchRoute(place, origin, waypoints).then(function(routes){
+  return fetchRoute(place, origin, waypoints, opts).then(function(routes){
     return {routes: routes, provider: "osrm", fallbackMsg: ""};
   });
 }
@@ -11807,6 +12007,22 @@ function setUserLoc(lat, lng, heading, speed){
   }
   updatePresenceSnap();
   if (!map) return;
+  /* un solo carro propio: navegando manda el marcador de navegación;
+     el de ubicación no se crea ni se recrea (el watch de «Mi
+     ubicación» sigue vivo en paralelo y lo resucitaba: dos carros) */
+  if (typeof nav !== "undefined" && nav && nav.active){
+    removeUserMarker();
+    var locateBtn = $("#btn-locate");
+    if (locateBtn) locateBtn.classList.add("active");
+    if (typeof renderPresenceMarkers === "function" &&
+        typeof presenceMarkers !== "undefined" &&
+        Object.keys(presenceMarkers).length &&
+        Date.now() - (setUserLoc._presenceAt || 0) > 1000){
+      setUserLoc._presenceAt = Date.now();
+      renderPresenceMarkers();
+    }
+    return;
+  }
   var base = hasGps && gps.disp ? gps.disp : {lat: lat, lng: lng};
   var display = ownDisplayPoint(base.lat, base.lng);
   var wantKind = presenceMode !== "car" ? presenceMode
@@ -12101,6 +12317,8 @@ function fillNavArrowEl(el){
   el.innerHTML = '<div class="na-rot">' + vehicleSVG() + '</div>';
 }
 function placeNavArrow(lat, lng){
+  /* el carro de navegación es el único carro propio en el mapa */
+  removeUserMarker();
   updatePresenceSnap();
   var display = ownDisplayPoint(lat, lng);
   if (nav.arrowMarker && nav.arrowEl &&
@@ -12159,7 +12377,15 @@ function drawNavProgress(){
   }
   var data = {type: "FeatureCollection", features: doneFeatures};
   var src = map.getSource("dryve-progress");
-  if (src){ src.setData(data); return; }
+  if (src && map.getLayer("route-done") && map.getLayer("route-done-bridge")){
+    src.setData(data); return;
+  }
+  if (src){
+    ["route-done","route-done-bridge"].forEach(function(id){
+      try{ if (map.getLayer(id)) map.removeLayer(id); }catch(e){}
+    });
+    try{ map.removeSource("dryve-progress"); }catch(e){}
+  }
   map.addSource("dryve-progress", {type: "geojson", data: data});
   var doneW = ["interpolate", ["linear"], ["zoom"], 10, 5.5, 14, 8, 17, 11.5];
   var doneLift = (typeof bridgeLiftPx === "function") ? bridgeLiftPx() : 0;
@@ -12383,6 +12609,9 @@ function navReroute(lat, lng){
   nav.offSince = 0;
   nav.lastRerouteAt = Date.now();
   var seq = ++nav.rerouteSeq;
+  /* mientras recalcula, la línea anterior sigue visible: no se
+     borra nada hasta que la ruta nueva está en la mano */
+  drawRoutes(false);
   updateNavUI();
   if (Date.now() - (nav.lastRerouteSpeakAt || 0) > 60000){
     nav.lastRerouteSpeakAt = Date.now();
@@ -12391,13 +12620,14 @@ function navReroute(lat, lng){
   var place = routeState.place;
   var mode = routeState.mode;
   var origin = {lat: lat, lng: lng, name: "Mi ubicación"};
-  /* tope de 12 s: «Recalculando» nunca se queda pegado todo el viaje.
-     Si no llega, se sigue la ruta marcada y se reintenta en silencio. */
+  /* tope de 7 s y modo rápido (sin alternativas, proveedores en
+     paralelo): «Recalculando» no se queda pegado. Si no llega, se
+     sigue la ruta marcada y se reintenta en silencio a los 4 s. */
   var timeout = new Promise(function(resolve, reject){
-    setTimeout(function(){ reject(new Error("timeout")); }, 12000);
+    setTimeout(function(){ reject(new Error("timeout")); }, 7000);
   });
   var pendingStops = (routeState.waypoints || []).filter(function(w){ return !w.done; });
-  Promise.race([getRoutes(place, origin, pendingStops), timeout]).then(function(result){
+  Promise.race([getRoutes(place, origin, pendingStops, {fast: true}), timeout]).then(function(result){
     if (!nav || !nav.active || seq !== nav.rerouteSeq) return;
     var routes = result.routes;
     routes.sort(function(a, b){ return a.duration - b.duration; });
@@ -12432,7 +12662,8 @@ function navReroute(lat, lng){
     nav.rerouting = false;
     nav.offRouteCount = 0;
     nav.offSince = 0;
-    nav.rerouteRetryAt = Date.now() + 15000;
+    nav.rerouteRetryAt = Date.now() + 4000;
+    drawRoutes(false);
     updateNavUI();
   });
 }
@@ -12479,10 +12710,14 @@ function onNavPosition(pos){
       if (firstFix && proj.dist > 150 && gps.lastAcc < 55){
         /* empezaste lejos del punto de partida marcado */
         navReroute(gps.filt.lat, gps.filt.lng);
-      } else if (!firstFix && nav.offRouteCount >= 3 &&
-                 Date.now() - nav.offSince >= 3500 &&
-                 Date.now() - nav.lastRerouteAt > 12000 &&
-                 Date.now() >= (nav.rerouteRetryAt || 0)){
+      } else if (!firstFix &&
+                 Date.now() - nav.lastRerouteAt > 5000 &&
+                 Date.now() >= (nav.rerouteRetryAt || 0) &&
+                 ((proj.dist > offLimit + 70 && gps.lastAcc < 45) ||
+                  (nav.offRouteCount >= 2 &&
+                   Date.now() - nav.offSince >= 1400))){
+        /* claramente fuera (otra calle): recalcula ya, sin esperar;
+           justo al borde: dos lecturas seguidas bastan */
         navReroute(gps.filt.lat, gps.filt.lng);
       }
     } else if (proj.dist <= offLimit){
@@ -12584,6 +12819,7 @@ function startNavigation(){
     }
     navCamera(userLoc.lat, userLoc.lng);
   }
+  if (typeof renderPresenceMarkers === "function") renderPresenceMarkers();
   updateNavUI();
   companionStart();
   /* la hora de llegada se refresca sola aunque estés detenido */
@@ -13155,62 +13391,64 @@ var CARS = [
   {id:"halcon", cat:"moto", name:"Halcón 900", price:3600, color:"#2563eb", accent:"#bfe0ff"},
   {id:"dragon", cat:"moto", name:"Dragón de Asfalto", price:15000, color:"#14161c", accent:"#ff3b30", flames:true},
 
-  /* ===== HW Cars: modelos Hot Wheels conocidos, con su año y su
-     colección en texto plano (sin logos copiados). Cada uno se
+  /* ===== HW Cars: modelos Hot Wheels reales y verificados contra
+     catálogos de coleccionista (nombre, año, colección y color de
+     esa versión; sin logos copiados, solo texto plano). Nada
+     inventado: si un dato no está verificado, no va. Cada uno se
      equipa como tu carro del mapa: modelo 3D y sprite según su
      tipo de carrocería (body) y su color. Hay modelos gratis. ===== */
   {id:"hw-birthday-burner", cat:"hw", hw:true, body:"clasico", tier:3,
-   name:"Birthday Burner", year:2025, collection:"HW Celebration Racers",
-   price:0, color:"#7a4a2b", accent:"#f9a8d4", roof:"#ffffff",
+   name:"Birthday Burner", year:2025, collection:"HW Celebration Racers 5/10",
+   price:0, color:"#7a4a2b", accent:"#ffffff", roof:"#ffffff",
    desc:"El pastel convertido en hot rod. Esta versión de 2025 fue Treasure Hunt, y en dryve es gratis para que ruede contigo."},
   {id:"hw-twin-mill", cat:"hw", hw:true, body:"deportivo", tier:2,
    name:"Twin Mill", year:1969, collection:"Mainline",
-   price:0, color:"#0e9594", accent:"#ffd60a", stripes:true,
-   desc:"Dos motores enormes y cabina de nave espacial: el primer diseño original de la casa, de 1969. Gratis en dryve."},
+   price:0, color:"#0e9594", accent:"#d9a441",
+   desc:"Dos motores enormes y cabina de nave espacial: el primer diseño original de la casa, de 1969, en aqua como una de sus primeras versiones. Gratis en dryve."},
   {id:"hw-kool-kombi", cat:"hw", hw:true, body:"van", tier:2,
    name:"Volkswagen Kool Kombi", year:2013, collection:"HW Showroom: HW Hot Trucks",
-   price:0, color:"#2e9e5b", accent:"#ffd60a", roof:"#ffffff",
-   desc:"La combi cortita y achatada estilo drag, verde con techo blanco. Gratis en dryve."},
+   price:0, color:"#2e9e5b", accent:"#ffffff", roof:"#2e9e5b",
+   desc:"La combi cortita y achatada estilo drag, en verde metalflake como la de 2013. Gratis en dryve."},
   {id:"hw-silverado-83", cat:"hw", hw:true, body:"pickup", tier:2,
-   name:"'83 Chevy Silverado", year:2025, collection:"HW Hot Trucks",
+   name:"'83 Chevy Silverado", year:2025, collection:"HW Hot Trucks 9/10",
    price:900, color:"#9fd3e8", accent:"#ffffff", roof:"#ffffff",
    desc:"La pickup cuadrada de los ochenta, bajita y en azul perla con techo blanco, como la de 2025."},
   {id:"hw-cybertruck", cat:"hw", hw:true, body:"pickup", tier:3,
-   name:"Tesla Cybertruck", year:2021, collection:"HW Green Speed",
+   name:"Tesla Cybertruck", year:2021, collection:"HW Green Speed 3/5",
    price:2400, color:"#c7d3df", accent:"#1c1f26",
-   desc:"La pickup eléctrica de ángulos imposibles, en plateado pelado como la primera versión de 2021."},
+   desc:"La pickup eléctrica de ángulos imposibles, en ZAMAC pelado sin pintar como la versión de 2021."},
   {id:"hw-ae86", cat:"hw", hw:true, body:"coupe", tier:3,
-   name:"Toyota AE86 Sprinter Trueno", year:2026, collection:"HW J-Imports",
-   price:2800, color:"#6d28d9", accent:"#f9a8d4", roof:"#1c1f26", stripes:true,
+   name:"Toyota AE86 Sprinter Trueno", year:2026, collection:"HW J-Imports 9/10",
+   price:2800, color:"#6d28d9", accent:"#f9a8d4", roof:"#6d28d9", stripes:true,
    desc:"La leyenda del drift en morado metalflake con capó negro, como la versión de 2026."},
   {id:"hw-datsun-510", cat:"hw", hw:true, body:"hatchback", tier:3,
-   name:"'71 Datsun Bluebird 510 Wagon", year:2013, collection:"Boulevard",
+   name:"'71 Datsun Bluebird 510 Wagon", year:2013, collection:"Hot Wheels Boulevard",
    price:3400, color:"#7fb5a3", accent:"#ffffff", stripes:true,
    desc:"La wagon japonesa que encendió la fiebre JDM, en verde espuma de mar como su debut de 2013."},
   {id:"hw-porsche-gt3rs", cat:"hw", hw:true, body:"deportivo", tier:4,
-   name:"Porsche 911 GT3 RS", year:2016, collection:"HW Exotics",
-   price:4200, color:"#c1121f", accent:"#1c1f26", stripes:true,
+   name:"Porsche 911 GT3 RS", year:2016, collection:"HW Exotics 8/10",
+   price:4200, color:"#c1121f", accent:"#1c1f26",
    desc:"El 911 de pista con alerón gigante, en rojo carmín como el de HW Exotics 2016."},
   {id:"hw-huracan", cat:"hw", hw:true, body:"deportivo", tier:4,
    name:"Lamborghini Huracán LP 610-4", year:2015, collection:"HW Workshop: HW Garage",
    price:4800, color:"#7ac74f", accent:"#1c1f26",
-   desc:"El toro V10 en verde mantis, uno de los dos colores de su debut en 2015."},
+   desc:"El toro V10 en Verde Mantis, uno de los dos colores de su debut en 2015."},
   {id:"hw-belair-gasser", cat:"hw", hw:true, body:"clasico", tier:4,
    name:"'55 Chevy Bel Air Gasser", year:2013, collection:"HW Showroom: American Turbo",
-   price:5600, color:"#b8a888", accent:"#ffffff", flames:true,
-   desc:"El clásico del 55 levantado de adelante, estilo gasser de drag, como el de 2013."},
+   price:5600, color:"#b8a888", accent:"#ffffff",
+   desc:"El clásico del 55 levantado de adelante, estilo gasser de drag, en champán metálico como una de las versiones de 2013."},
   {id:"hw-bone-shaker", cat:"hw", hw:true, body:"clasico", tier:4,
-   name:"Bone Shaker", year:2006, collection:"First Editions",
-   price:6400, color:"#17191d", accent:"#ffffff", flames:true,
-   desc:"El hot rod rat negro con la calavera al frente, nacido en First Editions 2006."},
+   name:"Bone Shaker", year:2006, collection:"2006 First Editions 6/38",
+   price:6400, color:"#17191d", accent:"#ffffff",
+   desc:"El hot rod rat negro con la calavera al frente y la calavera blanca al costado, nacido en First Editions 2006."},
   {id:"hw-skyline-r34", cat:"hw", hw:true, body:"coupe", tier:4,
-   name:"Nissan Skyline GT-R (BNR34)", year:2026, collection:"HW J-Imports",
-   price:7500, color:"#1d4ed8", accent:"#ffffff", stripes:true,
+   name:"Nissan Skyline GT-R (BNR34)", year:2026, collection:"HW J-Imports 10/10",
+   price:7500, color:"#1d4ed8", accent:"#ffffff",
    desc:"Godzilla en azul Bayside, como la versión HW J-Imports de 2026."},
   {id:"hw-custom-camaro", cat:"hw", hw:true, body:"coupe", tier:5,
-   name:"Custom Camaro", year:1968, collection:"Original 16",
-   price:15000, color:"#1e3a8a", accent:"#bfe0ff",
-   desc:"LEGENDARIO. Uno de los Original 16 de 1968 y el primer modelo producido de toda la línea, en azul oscuro."}
+   name:"Custom Camaro", year:1968, collection:"Original Sweet 16",
+   price:15000, color:"#1e3a8a", accent:"#bfe0ff", roof:"#1c1f26",
+   desc:"LEGENDARIO. Uno de los Original Sweet 16 de 1968: el azul oscuro fue el primer Hot Wheels producido de toda la línea."}
 ];
 (function(){
   var counts = {};
@@ -13232,7 +13470,7 @@ var TIER_LABEL = ["", "Básico", "Mejorado", "Premium", "De lujo", "Legendario"]
 var TIER_DESC = ["",
   "Sencillo, fiel y listo para rodar todos los días.",
   "Con más color, rines y detalles que se notan al pasar.",
-  "Pintura con brillo, cromo y un estilo que voltea cabezas.",
+  "Pintura satinada limpia, sin brillos feos, y un estilo que voltea cabezas.",
   "De los bonitos de verdad: detalles por todos lados y luces que brillan.",
   "LEGENDARIO. El sueño de todo garaje de dryve."];
 
@@ -14053,41 +14291,40 @@ function buildCarModel(car){
   /* modelo 3D según el tipo de carrocería (body en HW Cars) */
   var cat = car.body || car.cat, tier = car.tier || 1;
   var g = new THREE.Group();
-  function M(color, rough, metal, emissive, ei, phys){
-    var opts = {
-      color: new THREE.Color(color), roughness: rough == null ? 0.42 : rough,
-      metalness: metal == null ? 0.08 : metal, flatShading: !phys
-    };
-    var m = phys
-      ? new THREE.MeshPhysicalMaterial(Object.assign(opts, {
-          clearcoat: 0.9, clearcoatRoughness: 0.16,
-          envMapIntensity: 1.15
-        }))
-      : new THREE.MeshStandardMaterial(opts);
-    if (emissive){ m.emissive = new THREE.Color(emissive); m.emissiveIntensity = ei || 0.6; }
+  function M(color, rough, metal, emissive, ei){
+    /* acabado limpio mate/satinado en todo el carro: sin capa
+       transparente (clearcoat), sin metal y sin reflejos del entorno.
+       El detalle lo dan las formas y los polígonos, no el brillo.
+       Sombreado suave (sin facetas) para que la carrocería se vea
+       lisa aunque tenga muchas piezas. */
+    var m = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(color),
+      roughness: rough == null ? 0.68 : rough,
+      metalness: metal == null ? 0 : metal,
+      flatShading: false,
+      envMapIntensity: 0.08
+    });
+    if (emissive){ m.emissive = new THREE.Color(emissive); m.emissiveIntensity = ei || 0.35; }
     return m;
   }
-  /* pintura de carro de verdad: capa transparente brillante sobre el
-     color, cristal oscuro pulido y cromo metálico que refleja el
-     entorno (RoomEnvironment en createCar3D) */
-  var paint = M(car.color, 0.32, 0.15, null, 0, true);
-  var paintDark = M(shade(car.color, -22), 0.42, 0.1, null, 0, true);
-  var roofMat = M(car.roof || car.color, 0.32, 0.15, null, 0, true);
-  var accent = M(car.accent || shade(car.color, 35), 0.36, 0.12, null, 0, true);
-  var glass = M("#2a4a66", 0.12, 0.15, null, 0, true);
-  glass.clearcoat = 1; glass.clearcoatRoughness = 0.06;
-  glass.envMapIntensity = 1.6;
-  var dark = M("#1d232b", 0.65, 0.08);
-  var chrome = M("#d7e1ea", 0.2, 0.75);
-  chrome.envMapIntensity = 1.3;
-  var tire = M("#14181d", 0.95, 0);
-  var rim = M(tier >= 4 ? (car.accent || "#ffd60a") : "#c3cedb", 0.3, 0.55);
-  rim.envMapIntensity = 1.2;
-  var lightF = M("#fff3c4", 0.25, 0, "#ffdf8a", 0.9);
-  var lightR = M("#ff2d20", 0.25, 0, "#ff2d20", 0.85);
-  var drl = M("#ffffff", 0.25, 0, "#eaf6ff", 1.1);
-  var plateMat = M("#f4f7fa", 0.5, 0.05);
-  var interior = M(car.interior || "#3a2e28", 0.8, 0);
+  /* pintura satinada plana, cristal mate y «cromo» convertido en
+     gris satinado: nada refleja, los colores se leen tal cual */
+  var paint = M(car.color, 0.6, 0);
+  var paintDark = M(shade(car.color, -22), 0.66, 0);
+  var roofMat = M(car.roof || car.color, 0.6, 0);
+  var accent = M(car.accent || shade(car.color, 35), 0.62, 0);
+  var glass = M("#31465c", 0.42, 0);
+  var dark = M("#1d232b", 0.85, 0);
+  var chrome = M("#c2ccd6", 0.58, 0.05);
+  var tire = M("#14181d", 0.97, 0);
+  var rim = M(tier >= 4 ? (car.accent || "#ffd60a") : "#b9c4d1", 0.58, 0.05);
+  var lightF = M("#fff3c4", 0.55, 0, "#ffdf8a", 0.35);
+  var lightR = M("#e8261a", 0.55, 0, "#e8261a", 0.4);
+  var drl = M("#f2f7fb", 0.55, 0, "#eaf6ff", 0.4);
+  var plateMat = M("#f4f7fa", 0.7, 0);
+  var interior = M(car.interior || "#3a2e28", 0.9, 0);
+  var amber = M("#f5a623", 0.6, 0, "#f5a623", 0.3);
+  var caliper = M("#c6281c", 0.7, 0);
 
   function box(w, h, d, mat, x, y, z, rx, ry, rz){
     var mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -14098,7 +14335,7 @@ function buildCarModel(car){
     g.add(mesh); return mesh;
   }
   function cyl(rt, rb, h, mat, x, y, z, rx, ry, rz, seg){
-    var mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 18), mat);
+    var mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 32), mat);
     mesh.position.set(x, y, z);
     if (rx) mesh.rotation.x = rx;
     if (ry) mesh.rotation.y = ry;
@@ -14116,7 +14353,8 @@ function buildCarModel(car){
     var depth = Math.max(0.1, width - bevel * 2);
     var geo = new THREE.ExtrudeGeometry(shape, {
       depth: depth, steps: 1, bevelEnabled: true,
-      bevelThickness: bevel, bevelSize: bevel * 0.85, bevelSegments: 3
+      bevelThickness: bevel, bevelSize: bevel * 0.85, bevelSegments: 10,
+      curveSegments: 24
     });
     geo.translate(0, 0, -depth / 2);
     geo.rotateY(Math.PI / 2); /* frente +x del perfil -> -Z del mundo */
@@ -14133,45 +14371,95 @@ function buildCarModel(car){
       grp.add(mesh); return mesh;
     }
     var tireMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(r, r, w, 30), tire);
+      new THREE.CylinderGeometry(r, r, w, 56), tire);
     tireMesh.rotation.z = Math.PI / 2;
     part(tireMesh);
+    /* banda de rodadura: tacos alrededor de todo el neumático */
+    for (var t = 0; t < 28; t++){
+      var ta = t * Math.PI * 2 / 28;
+      var tread = new THREE.Mesh(
+        new THREE.BoxGeometry(w * 0.92, 0.04, r * 0.19), tire);
+      tread.position.set(0, Math.cos(ta) * (r + 0.008),
+        Math.sin(ta) * (r + 0.008));
+      tread.rotation.x = -ta;
+      grp.add(tread);
+    }
     if (out){
       /* flanco redondeado del neumático */
       var side = new THREE.Mesh(
-        new THREE.TorusGeometry(r * 0.8, r * 0.2, 10, 30), tire);
+        new THREE.TorusGeometry(r * 0.8, r * 0.2, 18, 56), tire);
       side.rotation.y = Math.PI / 2;
       part(side, out * (w / 2 - 0.03));
+      /* anillo fino en el flanco, como la línea del neumático */
+      var ring = new THREE.Mesh(
+        new THREE.TorusGeometry(r * 0.66, 0.012, 8, 56), dark);
+      ring.rotation.y = Math.PI / 2;
+      part(ring, out * (w / 2 + 0.012));
     }
-    /* disco de freno tras los radios */
+    /* disco de freno tras los radios, con su pinza roja */
     var disc = new THREE.Mesh(
-      new THREE.CylinderGeometry(r * 0.42, r * 0.42, w * 0.5, 22), chrome);
+      new THREE.CylinderGeometry(r * 0.44, r * 0.44, w * 0.5, 40), chrome);
     disc.rotation.z = Math.PI / 2;
     part(disc);
-    /* rin de 5 radios con aro pulido y buje */
-    for (var i = 0; i < 5; i++){
+    var cal = new THREE.Mesh(
+      new THREE.BoxGeometry(w * 0.42, r * 0.52, r * 0.3), caliper);
+    cal.position.set(out * w * 0.04, r * 0.2, -r * 0.34);
+    grp.add(cal);
+    /* rin de 7 radios dobles con aro pulido, buje y tuercas */
+    for (var i = 0; i < 7; i++){
       var spoke = new THREE.Mesh(
-        new THREE.BoxGeometry(w * 0.55, r * 1.16, r * 0.27), rim);
-      spoke.rotation.x = i * Math.PI * 2 / 5;
+        new THREE.BoxGeometry(w * 0.55, r * 1.18, r * 0.17), rim);
+      spoke.rotation.x = i * Math.PI * 2 / 7;
       part(spoke, out * w * 0.2);
+      var spoke2 = new THREE.Mesh(
+        new THREE.BoxGeometry(w * 0.5, r * 1.1, r * 0.09), rim);
+      spoke2.rotation.x = i * Math.PI * 2 / 7 + 0.16;
+      part(spoke2, out * w * 0.18);
     }
     if (out){
       var lip = new THREE.Mesh(
-        new THREE.TorusGeometry(r * 0.58, 0.035, 8, 30), rim);
+        new THREE.TorusGeometry(r * 0.58, 0.035, 14, 56), rim);
       lip.rotation.y = Math.PI / 2;
       part(lip, out * (w / 2 + 0.005));
+      for (var n = 0; n < 5; n++){
+        var na = n * Math.PI * 2 / 5;
+        var nut = new THREE.Mesh(
+          new THREE.CylinderGeometry(r * 0.045, r * 0.045, w * 0.66, 10),
+          chrome);
+        nut.rotation.z = Math.PI / 2;
+        nut.position.set(out * w * 0.3, Math.cos(na) * r * 0.12,
+          Math.sin(na) * r * 0.12);
+        grp.add(nut);
+      }
     }
     var hub = new THREE.Mesh(
-      new THREE.CylinderGeometry(r * 0.17, r * 0.17, w + 0.04, 14), dark);
+      new THREE.CylinderGeometry(r * 0.17, r * 0.17, w + 0.04, 28), dark);
     hub.rotation.z = Math.PI / 2;
     part(hub);
+    var cap = new THREE.Mesh(
+      new THREE.CylinderGeometry(r * 0.09, r * 0.09, w + 0.07, 16), accent);
+    cap.rotation.z = Math.PI / 2;
+    part(cap);
+  }
+  function ellipsoid(r, sx, sy, sz, mat, x, y, z){
+    var mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 36, 24), mat);
+    mesh.scale.set(sx, sy, sz);
+    mesh.position.set(x, y, z);
+    g.add(mesh); return mesh;
   }
   function wheelArch(x, z, r){
     var arch = new THREE.Mesh(
-      new THREE.TorusGeometry(r + 0.07, 0.05, 8, 22, Math.PI), dark);
+      new THREE.TorusGeometry(r + 0.07, 0.05, 16, 48, Math.PI), dark);
     arch.rotation.y = Math.PI / 2;
     arch.position.set(x, r, z);
     g.add(arch);
+    /* labio de la salpicadera en el color de la carrocería: forma
+       esculpida sobre la rueda, mate como el resto */
+    var lip = new THREE.Mesh(
+      new THREE.TorusGeometry(r + 0.14, 0.045, 14, 48, Math.PI), paint);
+    lip.rotation.y = Math.PI / 2;
+    lip.position.set(x, r, z);
+    g.add(lip);
   }
   function wheels(L, W, r, w, frontInset, rearInset){
     var fx = L / 2 - frontInset, rx2 = -L / 2 + rearInset, sx = W / 2 - w / 2 + 0.035;
@@ -14186,12 +14474,34 @@ function buildCarModel(car){
       box(0.42, 0.2, 0.06, dark, x, noseY, -L / 2 - 0.04);
       box(0.36, 0.14, 0.07, lightF, x, noseY, -L / 2 - 0.05);
       box(0.34, 0.045, 0.075, drl, x, noseY + 0.085, -L / 2 - 0.052);
+      /* doble proyector dentro del faro y direccional ámbar */
+      cyl(0.045, 0.045, 0.08, drl, x - side * 0.09, noseY - 0.01,
+          -L / 2 - 0.055, Math.PI / 2, 0, 0, 14);
+      cyl(0.045, 0.045, 0.08, drl, x + side * 0.09, noseY - 0.01,
+          -L / 2 - 0.055, Math.PI / 2, 0, 0, 14);
+      box(0.07, 0.12, 0.075, amber, side * (W / 2 - 0.13), noseY,
+          -L / 2 - 0.052);
       var xr = side * (W / 2 - 0.37);
       box(0.44, 0.21, 0.06, dark, xr, deckY, L / 2 + 0.04);
       box(0.38, 0.15, 0.07, lightR, xr, deckY, L / 2 + 0.05);
+      /* calavera segmentada: tres bloques y direccional */
+      [-0.12, 0, 0.12].forEach(function(dx){
+        box(0.09, 0.09, 0.08, lightR, xr + dx, deckY + 0.01,
+            L / 2 + 0.055);
+      });
+      box(0.07, 0.12, 0.075, amber, side * (W / 2 - 0.13), deckY,
+          L / 2 + 0.052);
       box(0.12, 0.07, 0.075, lightF, side * (W / 2 - 0.62), deckY,
           L / 2 + 0.052);
     });
+    [1, -1].forEach(function(side){
+      cyl(0.07, 0.07, 0.06, lightF, side * (W / 2 - 0.34), 0.46,
+          -L / 2 - 0.06, Math.PI / 2, 0, 0, 20);
+      box(0.3, 0.06, 0.05, lightR, side * (W / 2 - 0.42), 0.46,
+          L / 2 + 0.06);
+    });
+    if (tier >= 3)
+      box(W - 1.15, 0.05, 0.06, lightR, 0, deckY + 0.02, L / 2 + 0.05);
   }
   function mirrorPair(W, y, z){
     [1, -1].forEach(function(side){
@@ -14199,11 +14509,19 @@ function buildCarModel(car){
       box(0.26, 0.16, 0.09, paint, side * (W / 2 + 0.16), y + 0.03, z);
       box(0.22, 0.13, 0.03, glass, side * (W / 2 + 0.16), y + 0.03,
           z + 0.055);
+      box(0.2, 0.035, 0.095, amber, side * (W / 2 + 0.16), y - 0.015, z);
     });
   }
   function platePair(L, yFront, yRear){
+    box(0.58, 0.21, 0.025, dark, 0, yFront, -L / 2 - 0.095);
     box(0.52, 0.16, 0.03, plateMat, 0, yFront, -L / 2 - 0.1);
+    box(0.58, 0.21, 0.025, dark, 0, yRear, L / 2 + 0.095);
     box(0.52, 0.16, 0.03, plateMat, 0, yRear, L / 2 + 0.1);
+    /* caracteres de la placa, como trazos */
+    [-0.16, -0.05, 0.06, 0.17].forEach(function(dx){
+      box(0.06, 0.09, 0.035, dark, dx, yFront, -L / 2 - 0.102);
+      box(0.06, 0.09, 0.035, dark, dx, yRear, L / 2 + 0.102);
+    });
   }
   function exhaustPair(L, W, y){
     [1, -1].forEach(function(side){
@@ -14216,13 +14534,18 @@ function buildCarModel(car){
   function doorDetails(L, W, belt, zFront, zRear){
     [1, -1].forEach(function(side){
       var x = side * (W / 2 + 0.015);
-      box(0.03, 0.045, 0.24, chrome, x, belt - 0.17, zFront);
+      box(0.03, 0.045, 0.24, dark, x, belt - 0.17, zFront);
       if (zRear != null)
-        box(0.03, 0.045, 0.24, chrome, x, belt - 0.17, zRear);
-      /* línea de corte de la puerta y faldón inferior */
+        box(0.03, 0.045, 0.24, dark, x, belt - 0.17, zRear);
+      /* líneas de corte de las puertas, línea de carácter y faldón */
       box(0.015, Math.max(0.2, belt - 0.45), 0.025, dark, x,
           (belt + 0.38) / 2, zFront + 0.45);
+      if (zRear != null)
+        box(0.015, Math.max(0.2, belt - 0.45), 0.025, dark, x,
+            (belt + 0.38) / 2, zRear + 0.45);
+      box(0.02, 0.035, L - 2.1, paintDark, x, belt - 0.34, 0.02);
       box(0.04, 0.16, L - 1.95, dark, side * (W / 2 - 0.01), 0.34, 0);
+      box(0.045, 0.045, L - 2.0, paintDark, side * (W / 2 - 0.005), 0.44, 0);
     });
   }
   function bumpers(L, W, mat){
@@ -14230,8 +14553,8 @@ function buildCarModel(car){
     box(W - 0.12, 0.17, 0.14, mat || dark, 0, 0.42, L / 2 + 0.03);
   }
   function shadow(L, W){
-    var mesh = new THREE.Mesh(new THREE.CircleGeometry(1, 26),
-      new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: 0.16, depthWrite: false}));
+    var mesh = new THREE.Mesh(new THREE.CircleGeometry(1, 40),
+      new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: 0.13, depthWrite: false}));
     mesh.rotation.x = -Math.PI / 2;
     mesh.scale.set(W * 0.62, L * 0.56, 1);
     mesh.position.y = 0.015;
@@ -14240,12 +14563,73 @@ function buildCarModel(car){
   function tube(x1, y1, z1, x2, y2, z2, r, mat){
     var a = new THREE.Vector3(x1, y1, z1), b = new THREE.Vector3(x2, y2, z2);
     var dir = b.clone().sub(a), len = dir.length();
-    var mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), mat);
+    var mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 18), mat);
     mesh.position.copy(a).add(b).multiplyScalar(0.5);
     mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
     g.add(mesh); return mesh;
   }
 
+  /* detalle fino de los carros con cabina: pilares, limpiaparabrisas,
+     nervios del capó, splitter, difusor y direccionales laterales.
+     Más piezas y más polígonos, visibles desde atrás y desde arriba,
+     que es como se ve el carro en el mapa. */
+  function cabinDetail(p, cat){
+    var hoodLen = Math.max(0.5, p.L / 2 - p.ws - 0.25);
+    [1, -1].forEach(function(side){
+      box(0.035, 0.03, hoodLen, paintDark, side * p.W * 0.27,
+          (p.belt + p.hood) / 2 + 0.035, -(p.ws + hoodLen / 2 + 0.08), -0.07);
+      box(0.03, 0.05, 0.17, amber, side * (p.W / 2 + 0.02),
+          p.belt - 0.3, -(p.ws - 0.28));
+      if (cat !== "convertible" && p.roof){
+        tube(side * (p.W / 2 - 0.16), p.belt - 0.02, -p.ws + 0.04,
+             side * (p.W / 2 - 0.18), p.roof - 0.01, -p.rf - 0.03,
+             0.038, paint);
+        tube(side * (p.W / 2 - 0.18), p.roof - 0.01, -p.rr + 0.03,
+             side * (p.W / 2 - 0.16), p.belt - 0.02, -p.rw - 0.04,
+             0.042, paint);
+        box(0.025, 0.04, (p.rf - p.rr) + 0.16, dark,
+            side * (p.W / 2 - 0.17), p.roof - 0.03, -(p.rf + p.rr) / 2);
+      }
+    });
+    if (cat !== "convertible"){
+      box(0.52, 0.025, 0.05, dark, 0.38, p.belt + 0.07, -p.ws + 0.1, 0.5, 0, 0.12);
+      box(0.52, 0.025, 0.05, dark, -0.38, p.belt + 0.07, -p.ws + 0.1, 0.5, 0, -0.12);
+      if (cat === "hatchback" || cat === "suv")
+        box(0.44, 0.025, 0.05, dark, 0, p.belt + 0.1, -p.rw - 0.12, -0.55);
+    }
+    /* formas esculpidas mate: caderas sobre las ruedas, domo del
+       capó, pliegue de la puerta, respiraderos y tapa de gasolina.
+       Más polígonos y volumen, cero reflejos. */
+    var fz = -(p.L / 2 - 0.88), rz2 = p.L / 2 - 0.88;
+    [1, -1].forEach(function(side){
+      ellipsoid(0.46, 0.3, 0.62, 1.25, paint,
+        side * (p.W / 2 - 0.1), p.belt - 0.34, rz2);
+      ellipsoid(0.42, 0.28, 0.55, 1.15, paint,
+        side * (p.W / 2 - 0.1), p.belt - 0.4, fz);
+      tube(side * (p.W / 2 + 0.015), 0.56, fz + 0.55,
+           side * (p.W / 2 + 0.015), 0.8, rz2 - 0.5, 0.024, paintDark);
+      for (var v = 0; v < 3; v++)
+        box(0.025, 0.035, 0.3, dark, side * (p.W / 2 + 0.02),
+            p.belt - 0.42 - v * 0.09, fz + 0.62);
+    });
+    ellipsoid(0.5, 1.05, 0.13, 1.7, paint, 0,
+      (p.hood + p.belt) / 2 + 0.01, -(p.ws + hoodLen / 2 + 0.05));
+    cyl(0.09, 0.09, 0.03, paintDark, p.W / 2 + 0.015, p.belt - 0.24,
+        rz2 + 0.18, 0, 0, Math.PI / 2, 24);
+    if (cat !== "hatchback" && cat !== "suv" && cat !== "electrico")
+      box(p.W - 0.52, 0.055, 0.24, paintDark, 0, p.deck + 0.03,
+          p.L / 2 - 0.2, 0.1);
+    if ((cat === "suv" || cat === "hatchback") && p.roof)
+      [-0.42, 0, 0.42].forEach(function(dx){
+        box(0.05, 0.03, (p.rf - p.rr) - 0.05, paintDark, dx,
+            p.roof + 0.07, -(p.rf + p.rr) / 2);
+      });
+    box(p.W - 0.28, 0.07, 0.36, dark, 0, 0.3, -p.L / 2 - 0.07);
+    box(p.W - 0.5, 0.17, 0.1, dark, 0, 0.34, p.L / 2 + 0.04);
+    [-0.56, -0.28, 0, 0.28, 0.56].forEach(function(dx){
+      box(0.04, 0.21, 0.17, dark, dx, 0.32, p.L / 2 + 0.06);
+    });
+  }
   var P = {
     sedan:      {L:4.45, W:1.86, deck:1.0,  belt:0.97, hood:0.9,  nose:0.8,  roof:1.46, ws:0.95, rf:0.42, rr:-0.62, rw:-1.28, wr:0.34, ww:0.24},
     suv:        {L:4.6,  W:1.96, deck:1.14, belt:1.1,  hood:1.04, nose:0.94, roof:1.8,  ws:1.0,  rf:0.55, rr:-1.35, rw:-1.95, wr:0.38, ww:0.27},
@@ -14261,7 +14645,7 @@ function buildCarModel(car){
     shadow(2.3, 0.85);
     wheel(0, -0.88, 0.35, 0.13); wheel(0, 0.88, 0.35, 0.15);
     box(0.34, 0.34, 0.72, dark, 0, 0.42, 0.05);                       /* motor */
-    var tank = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), paint);
+    var tank = new THREE.Mesh(new THREE.SphereGeometry(0.34, 36, 24), paint);
     tank.scale.set(0.78, 0.66, 1.55); tank.position.set(0, 0.8, -0.18); g.add(tank);
     box(0.36, 0.13, 0.9, dark, 0, 0.84, 0.48, -0.08);                 /* asiento */
     box(0.3, 0.16, 0.34, accent, 0, 0.92, 0.92, -0.35);               /* cola */
@@ -14273,7 +14657,7 @@ function buildCarModel(car){
     box(0.2, 0.09, 0.06, lightR, 0, 0.88, 1.1);
     /* piloto con casco */
     tube(0, 0.92, 0.42, 0, 1.34, 0.02, 0.21, dark);                   /* torso */
-    var helmet = new THREE.Mesh(new THREE.SphereGeometry(0.245, 18, 14), accent);
+    var helmet = new THREE.Mesh(new THREE.SphereGeometry(0.245, 36, 26), accent);
     helmet.position.set(0, 1.56, -0.08); g.add(helmet);
     box(0.34, 0.15, 0.1, glass, 0, 1.54, -0.29);                      /* visera */
     tube(0.2, 1.28, 0.02, 0.3, 1.12, -0.56, 0.075, dark);             /* brazos */
@@ -14388,22 +14772,22 @@ function buildCarModel(car){
      convertible, eléctrico, clásico) */
   var p = P[cat] || P.sedan;
   shadow(p.L, p.W);
-  profile([[-p.L/2,0.36],[-p.L/2,p.deck],[p.rw,p.belt],[p.ws,p.belt-0.02],[p.L/2-0.38,p.hood],[p.L/2,p.nose],[p.L/2,0.44],[p.L/2-0.28,0.3],[-p.L/2+0.28,0.3]], p.W, paint, 0.06);
+  profile([[-p.L/2,0.36],[-p.L/2+0.06,p.deck-0.12],[-p.L/2+0.22,p.deck],[(p.rw-p.L/2)/2,(p.deck+p.belt)/2+0.02],[p.rw,p.belt],[(p.rw+p.ws)/2,p.belt],[p.ws,p.belt-0.02],[(p.ws+p.L/2-0.38)/2,(p.belt+p.hood)/2],[p.L/2-0.38,p.hood],[p.L/2-0.14,(p.hood+p.nose)/2+0.02],[p.L/2,p.nose],[p.L/2,0.44],[p.L/2-0.28,0.3],[-p.L/2+0.28,0.3]], p.W, paint, 0.06);
   if (cat === "convertible"){
     box(p.W - 0.34, 0.16, 1.75, interior, 0, p.belt - 0.04, 0.18);   /* bañera */
     box(0.54, 0.52, 0.16, interior, 0.44, p.belt + 0.16, 0.72, 0.28); /* asientos */
     box(0.54, 0.52, 0.16, interior, -0.44, p.belt + 0.16, 0.72, 0.28);
     box(p.W - 0.42, 0.48, 0.05, glass, 0, p.belt + 0.2, -0.8, 0.62); /* parabrisas */
-    box(p.W - 0.4, 0.07, 0.09, chrome, 0, p.belt + 0.41, -0.66, 0.62);
+    box(p.W - 0.4, 0.07, 0.09, dark, 0, p.belt + 0.41, -0.66, 0.62);
   } else {
-    profile([[p.ws,p.belt-0.05],[p.rf,p.roof],[p.rr,p.roof],[p.rw,p.belt-0.05]], p.W - 0.34, glass, 0.045);
+    profile([[p.ws,p.belt-0.05],[(p.ws+p.rf)/2,(p.belt+p.roof)/2+0.03],[p.rf,p.roof],[(p.rf+p.rr)/2,p.roof+0.015],[p.rr,p.roof],[(p.rr+p.rw)/2,(p.roof+p.belt)/2+0.02],[p.rw,p.belt-0.05]], p.W - 0.34, glass, 0.045);
     box(p.W - 0.38, 0.08, (p.rf - p.rr) + 0.1, roofMat, 0, p.roof + 0.02, -(p.rf + p.rr) / 2);
     if (cat === "suv"){
       box(0.07, 0.07, (p.rf - p.rr) - 0.1, dark, p.W / 2 - 0.34, p.roof + 0.1, -(p.rf + p.rr) / 2);
       box(0.07, 0.07, (p.rf - p.rr) - 0.1, dark, -(p.W / 2 - 0.34), p.roof + 0.1, -(p.rf + p.rr) / 2);
       if (car.spare){
-        cyl(0.37, 0.37, 0.2, tire, 0, 1.02, p.L / 2 + 0.12, Math.PI / 2, 0, 0, 22);
-        cyl(0.2, 0.2, 0.22, rim, 0, 1.02, p.L / 2 + 0.12, Math.PI / 2, 0, 0, 16);
+        cyl(0.37, 0.37, 0.2, tire, 0, 1.02, p.L / 2 + 0.12, Math.PI / 2, 0, 0, 36);
+        cyl(0.2, 0.2, 0.22, rim, 0, 1.02, p.L / 2 + 0.12, Math.PI / 2, 0, 0, 24);
       }
     }
     if (car.roofBox) box(1.1, 0.3, 1.7, dark, 0, p.roof + 0.2, -(p.rf + p.rr) / 2);
@@ -14453,7 +14837,7 @@ function buildCarModel(car){
     [1, -1].forEach(function(side){
       box(0.03, Math.max(0.2, p.roof - p.belt - 0.04), 0.07, dark,
           side * (p.W / 2 - 0.155), (p.roof + p.belt) / 2, 0.08);
-      box(0.025, 0.04, (p.ws - p.rw) - 0.25, chrome,
+      box(0.025, 0.04, (p.ws - p.rw) - 0.25, dark,
           side * (p.W / 2 - 0.15), p.belt + 0.03, -(p.ws + p.rw) / 2);
     });
     if (tier >= 3 && !car.stripes &&
@@ -14464,6 +14848,7 @@ function buildCarModel(car){
         -0.3);                                            /* antena aleta */
   }
   doorDetails(p.L, p.W, p.belt, -0.02, 0.88);
+  cabinDetail(p, cat);
   platePair(p.L, 0.52, p.deck - 0.42);
   if (cat !== "electrico") exhaustPair(p.L, p.W, 0.32);
   lights(p.L, p.W, p.nose - 0.16, p.deck - 0.2);
@@ -14476,16 +14861,6 @@ function disposeCarModel(model){
     if (obj.geometry) obj.geometry.dispose();
     if (obj.material) obj.material.dispose();
   });
-}
-var carEnvTex = null;
-function carEnvironment(renderer){
-  if (carEnvTex) return carEnvTex;
-  try{
-    var pm = new THREE.PMREMGenerator(renderer);
-    carEnvTex = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
-    pm.dispose();
-  }catch(e){ carEnvTex = null; }
-  return carEnvTex;
 }
 function createCar3D(car, size, opts){
   if (!car3DAvailable()) return null;
@@ -14503,7 +14878,7 @@ function createCar3D(car, size, opts){
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.02;
   if (THREE.SRGBColorSpace)
     renderer.outputColorSpace = THREE.SRGBColorSpace;
   var canvas = renderer.domElement;
@@ -14535,27 +14910,27 @@ function createCar3D(car, size, opts){
     camera.position.set(3.15, 2.95, 6.55);  /* 3/4 trasero de vitrina */
     camera.lookAt(0, 0.45, 0);
   }
-  /* entorno de estudio: la pintura y el cristal reflejan algo real */
-  var env = carEnvironment(renderer);
-  if (env) scene.environment = env;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x2c3844, 0.5));
-  var key = new THREE.DirectionalLight(0xffffff, 2.4);
+  /* sin entorno de estudio: nada se refleja en la pintura. Luz
+     pareja y suave para leer el color plano y las formas. */
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x3a4148, 1.0));
+  var key = new THREE.DirectionalLight(0xffffff, 1.85);
   key.position.set(-4, 7, 5);
   key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.mapSize.set(2048, 2048);
   key.shadow.camera.left = -4.2; key.shadow.camera.right = 4.2;
   key.shadow.camera.top = 4.2; key.shadow.camera.bottom = -4.2;
   key.shadow.camera.near = 1; key.shadow.camera.far = 20;
   key.shadow.bias = -0.0004;
-  key.shadow.radius = 4;
+  key.shadow.normalBias = 0.03;
+  key.shadow.radius = 6;
   scene.add(key);
-  var fill = new THREE.DirectionalLight(0xdfeaff, 0.7);
+  var fill = new THREE.DirectionalLight(0xf2f5f7, 0.5);
   fill.position.set(6, 3, -5); scene.add(fill);
-  var rimLight = new THREE.DirectionalLight(0xbfd9ff, 0.9);
+  var rimLight = new THREE.DirectionalLight(0xffffff, 0.4);
   rimLight.position.set(0, 4, -7); scene.add(rimLight);
   /* suelo invisible que solo recibe la sombra real del carro */
-  var ground = new THREE.Mesh(new THREE.CircleGeometry(3.6, 32),
-    new THREE.ShadowMaterial({opacity: 0.3}));
+  var ground = new THREE.Mesh(new THREE.CircleGeometry(3.6, 48),
+    new THREE.ShadowMaterial({opacity: 0.22}));
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = 0.005;
   ground.receiveShadow = true;
@@ -14685,6 +15060,7 @@ function vehicleSVG(){
   return mapCarSVG(paintedCar(car));
 }
 function refreshVehicleMarkers(){
+  if (nav && nav.active) removeUserMarker();
   if (nav && nav.arrowEl){
     fillNavArrowEl(nav.arrowEl);
     updateNavArrowRotation();
@@ -15687,6 +16063,53 @@ var presenceOn = store("dryve.presence") !== false;
 var presenceList = [];
 var presenceMarkers = {};
 var presenceLive = false;
+/* tu propia presencia nunca se dibuja para ti: ya llevas tu carro
+   (el de ubicación o el de navegación) y verla sería un segundo
+   carro igual persiguiéndote. Se recuerdan los uid con los que este
+   dispositivo ha publicado (anónimo y cuenta: al cambiar de sesión
+   el documento viejo sigue vivo hasta 2 min) y, por si la otra
+   sesión es de otro contexto del mismo teléfono (PWA y navegador,
+   con uid distinto), también se oculta el duplicado idéntico que
+   va pegado a tu posición: mismo modo, mismo carro y color, rumbo
+   parecido y a distancia de redondeo de presencia. */
+var ownPresenceUids = (Array.isArray(store("dryve.presenceUids"))
+    ? store("dryve.presenceUids") : [])
+  .filter(function(u){ return typeof u === "string" && u; }).slice(-12);
+var ownPresenceDupUids = {};
+function rememberOwnPresenceUid(uid){
+  if (!uid || ownPresenceUids.indexOf(uid) !== -1) return;
+  ownPresenceUids.push(uid);
+  ownPresenceUids = ownPresenceUids.slice(-12);
+  store("dryve.presenceUids", ownPresenceUids);
+  if (presenceMarkers[uid]){
+    presenceMarkers[uid].remove();
+    delete presenceMarkers[uid];
+  }
+}
+function isOwnPresence(p){
+  if (!p || !p.uid) return false;
+  if (p.uid === reportsUid || ownPresenceUids.indexOf(p.uid) !== -1 ||
+      ownPresenceDupUids[p.uid]) return true;
+  if (!userLoc) return false;
+  var mode = PRESENCE_MODES[p.mode] ? p.mode : "car";
+  if (mode !== presenceMode) return false;
+  var dist = haversine(userLoc.lat, userLoc.lng, p.lat, p.lng);
+  if (dist > (mode === "car" ? 260 : 170)) return false;
+  if (mode === "car"){
+    if (p.carId !== garageState.equipped) return false;
+    var equipped = garageState.equipped === "arrow"
+      ? null : carById(garageState.equipped);
+    if (equipped && p.carColor &&
+        validCarColor(p.carColor) !== validCarColor(carPaint(equipped)))
+      return false;
+  }
+  var hd = (typeof gps !== "undefined" && gps.dispHeading != null)
+    ? gps.dispHeading : userHeading;
+  if (hd != null && isFinite(p.heading) &&
+      Math.abs(angleDiff(p.heading, hd)) > 40) return false;
+  ownPresenceDupUids[p.uid] = true;
+  return true;
+}
 function round150(lat, lng){
   var latStep = 150 / 111320;
   var lngStep = latStep / Math.max(0.2, Math.cos(lat * Math.PI / 180));
@@ -15696,6 +16119,7 @@ function round150(lat, lng){
   };
 }
 function publishPresence(){
+  rememberOwnPresenceUid(reportsUid);
   if (!presenceOn || !reportsDb || !reportsUid || !userLoc) return;
   if (document.visibilityState === "hidden") return;
   var car = garageState.equipped === "arrow" ? null : carById(garageState.equipped);
@@ -15759,6 +16183,7 @@ function renderPresenceMarkers(){
   var visible = {};
   var counts = {car:0, walk:0, bike:0};
   presenceList.forEach(function(p){
+    if (isOwnPresence(p)) return;
     if (Date.now() - p.updatedAt > 120000) return;
     if (haversine(center.lat, center.lng, p.lat, p.lng) > 40000) return;
     var mode = PRESENCE_MODES[p.mode] ? p.mode : "car";
@@ -15824,7 +16249,9 @@ function subscribePresence(){
     .onSnapshot(function(snap){
       var list = [];
       snap.forEach(function(doc){
-        if (doc.id === reportsUid) return;
+        if (doc.id === reportsUid ||
+            ownPresenceUids.indexOf(doc.id) !== -1 ||
+            ownPresenceDupUids[doc.id]) return;
         var d = doc.data();
         var plat = Number(d && d.lat), plng = Number(d && d.lng);
         var pheading = Number(d && d.heading);

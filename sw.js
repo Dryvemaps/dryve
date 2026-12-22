@@ -1,7 +1,7 @@
 /* dryve sin internet: guarda la app completa y las teselas del mapa.
    En GitHub Pages este archivo va en la raíz del sitio (sw.js) para
    controlar toda la app al agregarla a pantalla de inicio. */
-var VERSION = "dryve-v8";
+var VERSION = "dryve-v9";
 var SHELL_CACHE = VERSION + "-shell";
 var RUNTIME_CACHE = VERSION + "-runtime";
 var TILE_CACHE = "dryve-tiles-v1";
