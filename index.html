@@ -116,7 +116,7 @@
     display:flex;align-items:center;gap:10px;padding:0 8px 0 16px;
     transition:max-width .34s cubic-bezier(.32,.9,.3,1),padding .34s cubic-bezier(.32,.9,.3,1),gap .34s cubic-bezier(.32,.9,.3,1),border-color .2s ease;
   }
-  #searchpill .logo-pin{flex:0 0 30px;width:30px;display:flex;overflow:hidden;
+  #searchpill .logo-pin{flex:0 0 33px;width:33px;display:flex;overflow:hidden;
     transition:width .3s cubic-bezier(.32,.9,.3,1),flex-basis .3s cubic-bezier(.32,.9,.3,1),opacity .2s ease,transform .3s ease}
   /* isotipo tocable: salta elástico (squash and stretch, colita
      incluida) y suena el sonido oficial de dryve */
@@ -471,6 +471,55 @@
   .place-report-success{display:flex;gap:11px;align-items:flex-start}
   .place-report-success h3{margin-top:3px}
   .place-report-success p{color:var(--muted);font-weight:600;font-size:14px;line-height:1.45;margin:4px 0 0}
+  .bot-status .bot-confidence{color:var(--ink);margin-top:8px}
+  .bot-reasons{margin:7px 0 0;padding-left:17px;color:var(--muted);
+    font-weight:600;font-size:13px;line-height:1.5}
+  .bot-publish-note{color:#b45309 !important}
+  .bot-spinner{margin-top:11px;height:6px;border-radius:99px;
+    background:rgba(120,130,150,.28);overflow:hidden}
+  .bot-spinner span{display:block;height:100%;width:38%;border-radius:99px;
+    background:var(--accent);animation:bot-scan 1.15s ease-in-out infinite alternate}
+  @keyframes bot-scan{from{transform:translateX(0)}to{transform:translateX(165%)}}
+  @media (prefers-reduced-motion:reduce){.bot-spinner span{animation:none;width:100%}}
+  /* formulario de lugar faltante (pin al mantener presionado) */
+  .mp-field{margin-top:12px}
+  .mp-field>label{display:block;font-size:13px;font-weight:800;margin:0 2px 7px}
+  .mp-field input[type="text"],.mp-field input[type="tel"],.mp-field input[type="url"],.mp-field input[type="time"]{
+    width:100%;box-sizing:border-box;background:var(--panel);
+    border:1.5px solid var(--border);border-radius:13px;padding:11px 12px;
+    font:inherit;font-size:15px;font-weight:600;color:var(--text);
+  }
+  .mp-field input:focus{outline:none;border-color:var(--accent)}
+  .mp-cats{display:flex;flex-wrap:wrap;gap:7px}
+  .mp-cats button{
+    display:flex;align-items:center;gap:7px;background:var(--panel);
+    border:1.5px solid var(--border);border-radius:999px;padding:7px 12px 7px 8px;
+    color:var(--text);font-size:13.5px;font-weight:800;
+  }
+  .mp-cats button:active{transform:scale(.97)}
+  .mp-cats button.sel{border-color:var(--accent);
+    background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
+  .mp-days{display:flex;gap:6px}
+  .mp-days button{
+    flex:1;height:40px;border-radius:12px;background:var(--panel);
+    border:1.5px solid var(--border);color:var(--muted);
+    font-size:13px;font-weight:800;
+  }
+  .mp-days button.sel{border-color:var(--accent);color:var(--text);
+    background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
+  .mp-hours{display:flex;gap:8px}
+  .mp-hours>div{flex:1}
+  .mp-hours label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:0 2px 5px}
+  .mp-unknown{
+    width:100%;display:flex;align-items:center;gap:10px;text-align:left;
+    margin-top:10px;background:var(--panel);border:1.5px solid var(--border);
+    border-radius:15px;padding:10px 12px;color:var(--text);
+    font-size:14.5px;font-weight:800;
+  }
+  .mp-unknown:active{transform:scale(.985)}
+  .mp-unknown.sel{border-color:var(--accent);
+    background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
+  .mp-hours-box[hidden]{display:none}
   .sheet-title{font-size:18px;font-weight:800;letter-spacing:-.3px;margin:2px 40px 2px 0}
   .sheet-sub{color:var(--muted);font-weight:600;font-size:14px;margin:0 0 8px}
   .sheet-list{margin:0 -16px}
@@ -1772,7 +1821,7 @@
     line-height:1;color:var(--accent)}
   .route-big .rb-time{font-size:24px;letter-spacing:-.6px;color:var(--text)}
 
-  /* ---------- carrito compañero ---------- */
+  /* ---------- compañero: el logo de dryve con carita ---------- */
   #companion{
     position:fixed;z-index:47;left:10px;
     bottom:calc(116px + var(--safe-b));
@@ -1793,28 +1842,12 @@
   .comp-eyes{transform-box:fill-box;transform-origin:center;
     animation:compBlink 4.8s ease-in-out infinite}
   @keyframes compBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
-  .comp-pupils{animation:compLook 7.5s ease-in-out infinite}
-  @keyframes compLook{
-    0%,18%{transform:translate(0,0)}28%,44%{transform:translate(1.8px,.4px)}
-    54%,70%{transform:translate(-1.8px,.4px)}80%,90%{transform:translate(0,-1px)}
-    100%{transform:translate(0,0)}}
   .comp-mouth{transform-box:fill-box;transform-origin:50% 0}
   #companion.talking .comp-mouth{animation:compTalk .24s ease-in-out infinite alternate}
   @keyframes compTalk{from{transform:scaleY(.35)}to{transform:scaleY(1.2)}}
   @media (prefers-reduced-motion:reduce){
-    #companion-car,.comp-eyes,.comp-pupils,.comp-leg,.comp-arm,.comp-wheel,
-    #companion.talking .comp-mouth{animation:none}
+    #companion-car,.comp-eyes,#companion.talking .comp-mouth{animation:none}
   }
-  .comp-leg{transform-box:fill-box;transform-origin:50% 0}
-  .comp-leg-l{animation:compStep .62s ease-in-out infinite alternate}
-  .comp-leg-r{animation:compStep .62s ease-in-out infinite alternate-reverse}
-  @keyframes compStep{from{transform:rotate(15deg)}to{transform:rotate(-15deg)}}
-  .comp-arm{transform-box:fill-box;transform-origin:50% 0}
-  .comp-arm-l{animation:compStep .62s ease-in-out infinite alternate-reverse}
-  .comp-arm-r{animation:compStep .62s ease-in-out infinite alternate}
-  .comp-wheel{transform-box:fill-box;transform-origin:center;
-    animation:compSpin 1.5s linear infinite}
-  @keyframes compSpin{to{transform:rotate(360deg)}}
   #companion-bubble{
     position:relative;flex:1 1 auto;min-width:148px;max-width:322px;
     background:#ffffff;color:#17212b;border-radius:22px;
@@ -2465,11 +2498,11 @@
       </button>
       <p class="menu-empty" id="menu-presence-status" style="margin-top:10px">Buscando personas de dryve cerca…</p>
 
-      <div class="menu-h"><span data-wicon="car" data-bubble="#a3e635" data-size="32"></span> Compañero de ruta</div>
+      <div class="menu-h"><span data-wicon="route" data-bubble="#a3e635" data-size="32"></span> Compañero de ruta</div>
       <button class="presence-row" id="companion-toggle" role="switch" aria-checked="true">
         <span class="pr-main">
-          <span class="pr-name">Carrito compañero</span>
-          <span class="pr-sub">Mientras navegas te cuenta chistes, datos curiosos y cómo va tu ruta, en una burbuja larga junto a él. Tócalo para otra frase al instante. Se calla cerca de los giros.</span>
+          <span class="pr-name">El logo de dryve</span>
+          <span class="pr-sub">Mientras navegas, el logo de dryve te cuenta chistes, datos curiosos y cómo va tu ruta, en una burbuja larga junto a él. Tócalo para otra frase al instante. Se calla cerca de los giros.</span>
         </span>
         <span class="pr-switch" aria-hidden="true"></span>
       </button>
@@ -2685,7 +2718,7 @@
 </div>
 
 <div id="companion" aria-label="Compañero de ruta">
-  <button id="companion-car" aria-label="Tu carrito compañero: tócame para un chiste o dato curioso"></button>
+  <button id="companion-car" aria-label="El logo de dryve, tu compañero de ruta: tócame para un chiste o dato curioso"></button>
   <div id="companion-bubble" role="status">
     <span class="cb-tail" aria-hidden="true"><svg width="24" height="28" viewBox="0 0 24 28"><path d="M22 3C14 7 6.5 13 3.2 20.4 1.7 23.8 4.6 26.8 8.2 25.2 13.4 22.9 18.4 19.4 22 15Z" fill="#ffffff"/></svg></span>
     <span class="cb-kind" id="companion-kind">Tu ruta</span>
@@ -3075,7 +3108,7 @@ var bubbleSeq = 0;
    blanca en forma de gota suave, punta redondeada abajo a la derecha */
 function wbubble(name, bg, size){
   size = size || 44;
-  var h = Math.round(size * 58 / 60);
+  var h = Math.round(size * 64 / 66);
   var inner;
   if (name === "checker"){
     var id = "chk" + (++bubbleSeq), sq = "";
@@ -3092,17 +3125,17 @@ function wbubble(name, bg, size){
       bubbleInk(bg) + '">' + glyphInner(name) + '</g>';
   }
   return '<span class="wbubble" aria-hidden="true">' +
-    '<svg width="' + size + '" height="' + h + '" viewBox="0 0 60 58">' +
-    '<path d="M45 32.5 C50 38 53.5 44 54 49.5 C54.4 53.5 51.5 55.5 48.3 54.3 ' +
-      'C42.5 52.2 37 49.5 32.5 46 L27 27 Z" fill="#ffffff"/>' +
+    '<svg width="' + size + '" height="' + h + '" viewBox="0 0 66 64">' +
+    '<path d="M45.5 30.5 C52 37 57.5 45 60 52.5 C61.6 57 59 61 54.8 60.2 ' +
+      'C47.5 58.8 40.5 53.5 34.5 47 L27 27 Z" fill="#ffffff"/>' +
     '<circle cx="27" cy="27" r="23" fill="' + bg + '" stroke="#ffffff" stroke-width="4"/>' +
     inner + '</svg></span>';
 }
 /* desplazamiento para que la punta redondeada de la colita caiga
    exacto en el punto del mapa (anchor bottom del marcador) */
 function bubbleOffset(size){
-  var scale = size / 60;
-  return [-(22.5 * scale), 3.5 * scale];
+  var scale = size / 66;
+  return [-(25 * scale), 4.5 * scale];
 }
 /* iconos estáticos del HTML: <span data-wicon="menu" data-size="26"> */
 function hydrateIcons(root){
@@ -3176,7 +3209,7 @@ function setTransport(id){
    el modo de ruta manda y este selector lo sigue. */
 var PRESENCE_MODES = {
   car:{label:"Carro", icon:"car", color:"#2f7bff",
-       note:"Los demás ven tu carrito equipado en el mapa."},
+       note:"Tu carrito se pega a la vía y avanza recto por la calle, con o sin ruta. Los demás ven tu carrito equipado en el mapa."},
   walk:{label:"Caminando", icon:"walk", color:"#9b5de5",
         note:"Tu personita se ajusta a la acera o al sendero peatonal cercano cuando OpenStreetMap lo trae."},
   bike:{label:"Bicicleta", icon:"bike", color:"#84cc16",
@@ -3307,17 +3340,17 @@ function toast(msg, ms){
 
 /* ================= logo ================= */
 function logoPin(size){
-  var h = Math.round(size * 58 / 60);
+  var h = Math.round(size * 64 / 66);
   return '<span class="wbubble" aria-hidden="true">' +
-    '<svg width="' + size + '" height="' + h + '" viewBox="0 0 60 58">' +
-    '<path d="M45 32.5 C50 38 53.5 44 54 49.5 C54.4 53.5 51.5 55.5 48.3 54.3 ' +
-      'C42.5 52.2 37 49.5 32.5 46 L27 27 Z" fill="#ffffff"/>' +
+    '<svg width="' + size + '" height="' + h + '" viewBox="0 0 66 64">' +
+    '<path d="M45.5 30.5 C52 37 57.5 45 60 52.5 C61.6 57 59 61 54.8 60.2 ' +
+      'C47.5 58.8 40.5 53.5 34.5 47 L27 27 Z" fill="#ffffff"/>' +
     '<circle cx="27" cy="27" r="23" fill="var(--accent)" stroke="#ffffff" stroke-width="4"/>' +
     '<g transform="translate(6.8,6.8) scale(0.84)" style="color:var(--accent-ink)">' +
     glyphInner("route") + '</g></svg></span>';
 }
-$("#logo-pin").innerHTML = logoPin(30);
-$("#menu-logo-pin").innerHTML = logoPin(44);
+$("#logo-pin").innerHTML = logoPin(33);
+$("#menu-logo-pin").innerHTML = logoPin(48);
 
 /* ================= sonido oficial de dryve =================
    El audio que eligió Emir (extraído de su video), guardado como
@@ -3820,6 +3853,8 @@ function initMap(style){
     syncViewButtons();
     addPlaceSigns();
     drawTrafficLayer();
+    if (typeof renderCommunityMarkers === "function")
+      renderCommunityMarkers();
     maybeAutoLocate();
   });
   map.on("rotate", function(){
@@ -4760,6 +4795,20 @@ function signGeoFeatures(data){
       geometry:{type:"Point", coordinates:[lng, lat]}
     });
   });
+  if (typeof communityCorrections !== "undefined" &&
+      communityCorrections.length &&
+      typeof correctionFor === "function"){
+    out = out.filter(function(f){
+      var c = correctionFor({name: f.properties.name,
+        lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0]});
+      if (!c) return true;
+      if (c.issue === "gone") return false;
+      if (c.issue === "renamed" && c.detail) f.properties.name = c.detail;
+      if (c.issue === "wrong_location" && c.newLat != null)
+        f.geometry.coordinates = [c.newLng, c.newLat];
+      return true;
+    });
+  }
   out.sort(function(a, b){ return a.properties.rank - b.properties.rank; });
   return out.slice(0, 280);
 }
@@ -5318,6 +5367,10 @@ function showPlace(place){
       (d != null ? '<span class="meta-pill">' + wicon("route", 17, "#05c8f7") + fmtDist(d)+(userLoc?" de ti":" del centro del mapa")+'</span>' : '') +
       '<span class="meta-pill">' + wicon("pin", 17, "#ff3b30") + place.lat.toFixed(5)+', '+place.lng.toFixed(5)+'</span>' +
     '</div>' +
+    (place.community
+      ? '<p class="transport-note">' + wbubble("check", "#22c55e", 34) +
+        '<span>Lugar de la comunidad dryve: lo reportó un conductor y el bot verificador lo investigó y lo aceptó.</span></p>'
+      : '') +
     '<div id="place-details-box">' + placeDetailsHTML(place) + '</div>' +
     '<div class="transport" role="group" aria-label="Medio de transporte">'+transportHTML()+'</div>' +
     (isTransit
@@ -5489,6 +5542,12 @@ function showPinPlace(place){
         wbubble("bookmark", "#f5b921", 34) + (isSaved(place) ? "Guardado" : "Guardar") + '</button>' +
       '<button id="act-share">' + wbubble("share", "#05c8f7", 34) + 'Compartir</button>' +
     '</div>' +
+    '<button id="missing-place-btn" class="place-report-btn" aria-expanded="false" aria-controls="missing-place-panel">' +
+      wbubble("pin", "#22c55e", 36) +
+      '<span class="prb-main"><span class="prb-name">Reportar lugar faltante</span>' +
+      '<span class="prb-sub">¿Aquí hay un lugar que no sale en el mapa? Agrégalo con su nombre, categoría y horario</span></span>' +
+    '</button>' +
+    '<section id="missing-place-panel" class="place-report-panel" aria-label="Reportar lugar faltante" hidden></section>' +
     (isTransit ? '' :
       '<a class="google-small" href="' + directionsUrl(place) + '" target="_blank" rel="noopener">' +
       wicon("external", 17) + 'Abrir en Google Maps</a>') +
@@ -5570,6 +5629,7 @@ function showPinPlace(place){
     showPinPlace(place);
   });
   $("#act-share").addEventListener("click", function(){ sharePlace(place); });
+  bindMissingPlace(place);
 }
 function loadPinAddress(place){
   place._addrState = "loading";
@@ -6698,6 +6758,856 @@ function fbErrState(err){
               err.code === "auth/configuration-not-found")) return "blocked";
   return "offline";
 }
+/* ================= bot verificador de reportes de lugares =================
+   Bot programado (sin IA externa): cuando se envía un reporte de
+   lugar (faltante / ya no existe / se llama diferente / no está en
+   el lugar correcto), investiga un poco antes de decidir:
+   - busca en OpenStreetMap (Nominatim + Overpass) cerca del punto
+     si existe un lugar con ese nombre/categoría,
+   - revisa duplicados (en OSM, en los lugares de la comunidad y en
+     reportes anteriores de otros conductores) y distancias,
+   - puntúa la confianza de 0 a 100 con razones concretas.
+   Si ve que es verdad (confianza >= 75) lo ACEPTA y aplica el
+   cambio en la capa de dryve: el lugar faltante entra a
+   dryve_community_places y sale en el mapa con su categoría y
+   horario; «ya no existe» oculta el lugar; «se llama diferente»
+   muestra el nombre corregido; ubicación incorrecta mueve el pin
+   al punto real que encontró en OSM. Si duda, queda «en revisión»,
+   guardado en dryve_place_reports, y se le dice al usuario.
+   La corrección aceptada también se guarda en
+   dryve_community_places (kind:"correction") para que se aplique
+   en todos los dispositivos, no solo en este.
+
+   REGLAS DE FIREBASE PREPARADAS (publicar en la consola de
+   dryve-ab8aa; sin esto el bot igual investiga y muestra el estado,
+   pero el reporte no se puede marcar ni el lugar salir para todos):
+
+   match /dryve_place_reports/{id} {
+     allow read: if request.auth != null;
+     allow create: if request.auth != null
+       && request.resource.data.reporterId == request.auth.uid
+       && request.resource.data.issue in
+            ["missing","gone","renamed","wrong_location"]
+       && request.resource.data.placeName is string
+       && request.resource.data.placeName.size() <= 120
+       && request.resource.data.lat is number
+       && request.resource.data.lng is number;
+     // el bot corre en el dispositivo de quien reporta y marca el
+     // estado de su propio reporte; nada más se puede tocar
+     allow update: if request.auth != null
+       && resource.data.reporterId == request.auth.uid
+       && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(["status","botConfidence","botReasons",
+                      "botCheckedAt","acceptedAt"]);
+     allow delete: if false;
+   }
+   match /dryve_community_places/{id} {
+     allow read: if request.auth != null;
+     // solo lo que el bot aceptó de un reporte real del mismo
+     // conductor: el documento lleva el id del reporte y las reglas
+     // comprueban que ese reporte existe y ya quedó aceptado
+     allow create: if request.auth != null
+       && request.resource.data.reporterId == request.auth.uid
+       && request.resource.data.status == "accepted"
+       && request.resource.data.botConfidence >= 75
+       && request.resource.data.botConfidence <= 100
+       && request.resource.data.kind in ["place","correction"]
+       && request.resource.data.issue in
+            ["missing","gone","renamed","wrong_location"]
+       && request.resource.data.placeName is string
+       && request.resource.data.placeName.size() >= 3
+       && request.resource.data.placeName.size() <= 120
+       && request.resource.data.lat is number
+       && request.resource.data.lat >= -90
+       && request.resource.data.lat <= 90
+       && request.resource.data.lng is number
+       && request.resource.data.lng >= -180
+       && request.resource.data.lng <= 180
+       && request.resource.data.reportId == id
+       && get(/databases/$(database)/documents/
+              dryve_place_reports/$(id)).data.reporterId
+            == request.auth.uid
+       && get(/databases/$(database)/documents/
+              dryve_place_reports/$(id)).data.status == "accepted";
+     allow update, delete: if false;
+   }
+   Ojo honesto: el bot corre en el dispositivo de quien reporta, así
+   que las reglas solas no prueban que investigó de verdad. Por eso
+   cada dispositivo RE-investiga contra OpenStreetMap las
+   correcciones y los lugares ajenos antes de aplicarlos o
+   mostrarlos (verifyCommunityCorrections / verifyCommunityPlaces):
+   una corrección falsa de «ya no existe»/renombre/ubicación y un
+   lugar duplicado o con nombre basura no pasan el bot de los demás. La versión fuerte de verdad es mover el bot
+   a una Cloud Function con Admin SDK y negar el create directo a
+   los clientes; eso queda como paso siguiente si Emir quiere.
+   ================================================================ */
+var communityPlaces = [];       // lugares aceptados por el bot
+var communityCorrections = [];  // correcciones aceptadas por el bot
+var communityMarkers = {};      // id -> marker
+var communityUnsub = null;
+var communityMoveBound = false;
+var correctionVerdicts = {};    // id -> true/false ya re-investigado aquí
+var placeVerdicts = {};         // id -> true/false ya re-investigado aquí
+var BOT_ACCEPT = 75;
+
+function botNorm(s){ return normText(s); }
+function botNameSim(a, b){
+  var x = botNorm(a), y = botNorm(b);
+  if (!x || !y) return 0;
+  if (x === y) return 1;
+  if (x.indexOf(y) !== -1 || y.indexOf(x) !== -1)
+    return 0.72 + 0.28 * (Math.min(x.length, y.length) /
+                           Math.max(x.length, y.length));
+  var xw = {}, yw = {}, inter = 0, union = 0;
+  x.split(" ").forEach(function(w){ if (w) xw[w] = 1; });
+  y.split(" ").forEach(function(w){ if (w) yw[w] = 1; });
+  Object.keys(xw).forEach(function(w){ union++; if (yw[w]) inter++; });
+  Object.keys(yw).forEach(function(w){ if (!xw[w]) union++; });
+  var jac = union ? inter / union : 0;
+  /* distancia de edición para errores de una letra */
+  var m = x.length, n = y.length;
+  if (Math.abs(m - n) > 4) return jac;
+  var prev = [], cur = [], i, j;
+  for (j = 0; j <= n; j++) prev[j] = j;
+  for (i = 1; i <= m; i++){
+    cur[0] = i;
+    for (j = 1; j <= n; j++){
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1,
+                        prev[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));
+    }
+    var tmp = prev; prev = cur; cur = tmp;
+  }
+  var lev = 1 - prev[n] / Math.max(m, n);
+  return Math.max(jac, lev * 0.95);
+}
+function botNameLooksReal(name){
+  var s = String(name || "").trim();
+  if (s.length < 3 || s.length > 120) return false;
+  if (/https?:|www\.|@/.test(s)) return false;
+  if (!/[aeiouáéíóú]/i.test(s)) return false;
+  if (/(.)\1{4,}/.test(s)) return false;          // aaaaa
+  if (/^[^a-záéíóúñ]+$/i.test(s)) return false;   // solo símbolos/números
+  var words = s.split(/\s+/);
+  if (words.length === 1 && s.length > 24) return false;
+  return true;
+}
+function botFetchJSON(url){
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 9000) : null;
+  return fetch(url, {headers:{"Accept":"application/json"},
+                     signal: ctrl ? ctrl.signal : undefined})
+    .then(function(r){
+      if (timer) clearTimeout(timer);
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }).catch(function(e){ if (timer) clearTimeout(timer); throw e; });
+}
+/* Nominatim acotado a una caja alrededor del punto */
+function botNominatimNear(name, lat, lng, radiusM){
+  var dLat = radiusM / 111320;
+  var dLng = radiusM / (111320 * Math.cos(lat * Math.PI / 180));
+  var url = "https://nominatim.openstreetmap.org/search?format=jsonv2" +
+    "&addressdetails=0&accept-language=es&limit=12&bounded=1" +
+    "&viewbox=" + (lng - dLng) + "," + (lat + dLat) + "," +
+                  (lng + dLng) + "," + (lat - dLat) +
+    "&q=" + encodeURIComponent(name);
+  return botFetchJSON(url).then(function(list){
+    return (list || []).map(function(r){
+      var pLat = parseFloat(r.lat), pLng = parseFloat(r.lon);
+      return {
+        name: r.name || (r.display_name || "").split(",")[0].trim(),
+        lat: pLat, lng: pLng, type: r.type || "", category: r.category || "",
+        dist: haversine(lat, lng, pLat, pLng), tags: null
+      };
+    }).filter(function(p){ return isFinite(p.lat) && isFinite(p.lng); });
+  });
+}
+/* lugares con nombre que OSM ya tiene cerca del punto (Overpass) */
+function botOverpassNear(lat, lng, radiusM){
+  var query = "[out:json][timeout:15];nwr(around:" + radiusM + "," +
+    lat + "," + lng + ")[name];out center tags 90;";
+  return overpassFetch(query).then(function(data){
+    return ((data && data.elements) || []).map(function(el){
+      var t = el.tags || {};
+      var pLat = el.lat != null ? el.lat : (el.center && el.center.lat);
+      var pLng = el.lon != null ? el.lon : (el.center && el.center.lon);
+      if (pLat == null || pLng == null || !t.name) return null;
+      return {
+        name: t["name:es"] || t.name, lat: pLat, lng: pLng,
+        type: t.amenity || t.shop || t.tourism || t.leisure || "",
+        category: t.amenity ? "amenity" : t.shop ? "shop" :
+                  t.tourism ? "tourism" : t.leisure ? "leisure" : "",
+        dist: haversine(lat, lng, pLat, pLng), tags: t
+      };
+    }).filter(Boolean);
+  });
+}
+function botBestMatch(list, name){
+  var best = null;
+  (list || []).forEach(function(p){
+    var sim = botNameSim(p.name, name);
+    if (!best || sim > best.sim ||
+        (sim === best.sim && p.dist < best.place.dist))
+      best = {place: p, sim: sim};
+  });
+  return best;
+}
+function botClosedTags(tags){
+  if (!tags) return false;
+  var keys = Object.keys(tags);
+  for (var i = 0; i < keys.length; i++){
+    var k = keys[i].toLowerCase();
+    if (k.indexOf("disused") === 0 || k.indexOf("abandoned") === 0 ||
+        k.indexOf("demolished") === 0 || k.indexOf("was:") === 0)
+      return true;
+    var v = String(tags[keys[i]]).toLowerCase();
+    if ((k === "shop" || k === "amenity") &&
+        (v === "vacant" || v === "closed" || v === "disused"))
+      return true;
+  }
+  return false;
+}
+/* reportes anteriores de OTROS conductores sobre el mismo lugar */
+function botCorroboration(fb, report){
+  return fb.db.collection("dryve_place_reports")
+    .where("placeKey", "==", report.placeKey).limit(30).get()
+    .then(function(snap){
+      var same = 0, others = 0;
+      snap.forEach(function(doc){
+        var d = doc.data() || {};
+        if (doc.id === report._id || d.reporterId === fb.uid) return;
+        others++;
+        if (d.issue === report.issue &&
+            (report.issue !== "renamed" ||
+             botNameSim(d.detail || "", report.detail || "") >= 0.8))
+          same++;
+      });
+      return {same: same, others: others, known: true};
+    }).catch(function(){ return {same: 0, others: 0, known: false}; });
+}
+
+function botInvestigate(fb, report){
+  var lat = report.lat, lng = report.lng;
+  var reasons = [];
+  var targetName = report.issue === "renamed"
+    ? report.detail : report.placeName;
+  var jobs = [
+    botNominatimNear(targetName, lat, lng,
+                     report.issue === "wrong_location" ? 3200 : 1200)
+      .then(function(v){ return {ok: true, list: v}; },
+            function(){ return {ok: false, list: []}; }),
+    botOverpassNear(lat, lng, 900)
+      .then(function(v){ return {ok: true, list: v}; },
+            function(){ return {ok: false, list: []}; }),
+    botCorroboration(fb, report)
+  ];
+  /* en «se llama diferente» también se busca el nombre viejo */
+  if (report.issue === "renamed"){
+    jobs.push(botNominatimNear(report.placeName, lat, lng, 1200)
+      .then(function(v){ return {ok: true, list: v}; },
+            function(){ return {ok: false, list: []}; }));
+  }
+  return Promise.all(jobs).then(function(res){
+    var nom = res[0], over = res[1], corr = res[2];
+    var nomOld = res[3] || null;
+    var osmAnswered = nom.ok || over.ok;
+    var near = over.list;                       // todo lo nombrado cerca
+    var targetMatches = nom.list.concat(
+      near.filter(function(p){ return botNameSim(p.name, targetName) >= 0.6; }));
+    var best = botBestMatch(targetMatches, targetName);
+    var bestNear = best && best.sim >= 0.8 ? best : null;
+    if (report._reverify) corr = {same: 0, others: corr.others, known: corr.known};
+    var reporterDist = (!report._reverify && userLoc)
+      ? haversine(userLoc.lat, userLoc.lng, lat, lng) : null;
+    var score = 0, applied = null;
+
+    if (!osmAnswered){
+      reasons.push("No pude consultar OpenStreetMap ahora (sin respuesta), así que no acepto a ciegas.");
+      return {confidence: 20, accepted: false, reasons: reasons, applied: null};
+    }
+    if (corr.same > 0)
+      reasons.push(corr.same === 1
+        ? "Otro conductor ya reportó lo mismo de este lugar."
+        : corr.same + " conductores ya reportaron lo mismo de este lugar.");
+
+    if (report.issue === "missing"){
+      var dupCommunity = communityPlaces.filter(function(p){
+        return p.id !== "community-" + report._id &&
+               botNameSim(p.name, report.placeName) >= 0.85 &&
+               haversine(p.lat, p.lng, lat, lng) <= 300;
+      })[0];
+      if (dupCommunity){
+        reasons.push("Ese lugar ya está en dryve como lugar de la comunidad, no hace falta agregarlo otra vez.");
+        return {confidence: 30, accepted: false, reasons: reasons, applied: null};
+      }
+      if (bestNear && bestNear.place.dist <= 220){
+        reasons.push("OpenStreetMap ya tiene «" + bestNear.place.name +
+          "» a " + Math.round(bestNear.place.dist) +
+          " m de tu punto: ya sale en el mapa, no está faltante.");
+        return {confidence: 25, accepted: false, reasons: reasons, applied: null};
+      }
+      if (bestNear && bestNear.place.dist <= 900){
+        score = 38;
+        reasons.push("Hay un «" + bestNear.place.name + "» a " +
+          Math.round(bestNear.place.dist) +
+          " m en OpenStreetMap: podría ser el mismo lugar mal ubicado, dudo.");
+      } else {
+        score = 55;
+        reasons.push("OpenStreetMap no tiene ningún lugar con ese nombre cerca del punto: de verdad falta en el mapa.");
+      }
+      if (botNameLooksReal(report.placeName)){
+        score += 10;
+        reasons.push("El nombre se ve como un lugar real.");
+      } else {
+        score = Math.min(score, 40);
+        reasons.push("El nombre no se ve como un lugar real, así que no lo acepto solo.");
+      }
+      var cat = catById(report.category);
+      if (cat && near.length){
+        score += 8;
+        reasons.push("La zona tiene " + near.length +
+          " lugares con nombre en OpenStreetMap: es una zona de locales, la categoría «" +
+          cat.label + "» encaja.");
+      }
+      if (report.hours){ score += 5; reasons.push("Trae horario."); }
+      var digits = String(report.phone || "").replace(/\D/g, "");
+      if (digits.length >= 7 && digits.length <= 15){
+        score += 6; reasons.push("Trae un teléfono con formato válido.");
+      }
+      if (report.website && /\./.test(report.website) &&
+          !/\s/.test(report.website)){
+        score += 6; reasons.push("Trae página web o red social.");
+      }
+      if (reporterDist != null && reporterDist <= 1200){
+        score += 12;
+        reasons.push("Estás a " + fmtDist(reporterDist) +
+          " del punto: lo estás viendo.");
+      } else if (reporterDist != null && reporterDist <= 6000){
+        score += 5;
+        reasons.push("Estás cerca de la zona del punto.");
+      }
+      score += Math.min(20, corr.same * 10);
+      if (!botNameLooksReal(report.placeName))
+        score = Math.min(score, 40);
+      applied = {kind: "place"};
+    }
+
+    else if (report.issue === "gone"){
+      var closed = near.filter(function(p){
+        return botNameSim(p.name, report.placeName) >= 0.8 &&
+               p.dist <= 400 && botClosedTags(p.tags);
+      })[0];
+      if (closed){
+        score = 92;
+        reasons.push("OpenStreetMap ya lo marca cerrado/desuso («" +
+          closed.name + "»): de verdad ya no existe.");
+      } else if (!bestNear || bestNear.place.dist > 500){
+        score = 85;
+        reasons.push("OpenStreetMap ya no tiene «" + report.placeName +
+          "» cerca de ese punto: el mapa de dryve iba atrasado.");
+      } else {
+        score = 30;
+        reasons.push("OpenStreetMap todavía tiene «" + bestNear.place.name +
+          "» a " + Math.round(bestNear.place.dist) +
+          " m y sin marca de cierre: un solo reporte no me alcanza para borrarlo.");
+        if (reporterDist != null && reporterDist <= 1200){
+          score += 15;
+          reasons.push("Estás a " + fmtDist(reporterDist) +
+            " del lugar: lo estás viendo.");
+        }
+        score += Math.min(30, corr.same * 15);
+      }
+      applied = {kind: "correction"};
+    }
+
+    else if (report.issue === "renamed"){
+      if (!botNameLooksReal(report.detail)){
+        reasons.push("El nombre nuevo no se ve como un nombre real de lugar.");
+        return {confidence: 25, accepted: false, reasons: reasons, applied: null};
+      }
+      var oldBest = nomOld ? botBestMatch(nomOld.list, report.placeName) : null;
+      var oldStillThere = oldBest && oldBest.sim >= 0.8 &&
+                          oldBest.place.dist <= 400;
+      if (bestNear && bestNear.place.dist <= 400){
+        score = 90;
+        reasons.push("OpenStreetMap ya lo tiene como «" + bestNear.place.name +
+          "» a " + Math.round(bestNear.place.dist) +
+          " m: el nombre nuevo es verdad.");
+      } else if (bestNear && bestNear.place.dist <= 1200 && !oldStillThere){
+        score = 78;
+        reasons.push("OpenStreetMap tiene «" + bestNear.place.name + "» a " +
+          Math.round(bestNear.place.dist) +
+          " m y ya no aparece el nombre viejo cerca.");
+      } else {
+        score = 35;
+        reasons.push("OpenStreetMap todavía lo tiene como «" +
+          report.placeName + "» y no aparece «" + report.detail +
+          "» cerca: necesito más confirmación.");
+        if (botNameSim(report.placeName, report.detail) >= 0.55){
+          score += 15;
+          reasons.push("El nombre nuevo se parece al viejo: huele a corrección de verdad, no a invento.");
+        }
+        if (reporterDist != null && reporterDist <= 1200){
+          score += 15;
+          reasons.push("Estás a " + fmtDist(reporterDist) +
+            " del lugar: lo estás viendo.");
+        }
+        score += Math.min(30, corr.same * 15);
+      }
+      applied = {kind: "correction"};
+    }
+
+    else if (report.issue === "wrong_location"){
+      var atPoint = targetMatches.filter(function(p){
+        return botNameSim(p.name, report.placeName) >= 0.85 && p.dist <= 90;
+      })[0];
+      var elsewhere = targetMatches.filter(function(p){
+        return botNameSim(p.name, report.placeName) >= 0.85 &&
+               p.dist > 90 && p.dist <= 3200;
+      }).sort(function(a, b){ return a.dist - b.dist; })[0];
+      if (elsewhere && !atPoint){
+        score = 88;
+        reasons.push("OpenStreetMap tiene «" + elsewhere.name + "» a " +
+          fmtDist(elsewhere.dist) +
+          " de donde sale en dryve y nada con ese nombre en tu punto: el pin va corrido.");
+        applied = {kind: "correction",
+                   newLat: elsewhere.lat, newLng: elsewhere.lng};
+      } else if (atPoint){
+        score = 30;
+        reasons.push("OpenStreetMap pone «" + atPoint.name + "» a solo " +
+          Math.round(atPoint.dist) +
+          " m de tu punto: la ubicación se ve correcta, dudo.");
+        score += Math.min(30, corr.same * 15);
+        applied = {kind: "correction"};
+      } else {
+        score = 35;
+        reasons.push("No encontré «" + report.placeName +
+          "» en OpenStreetMap cerca para saber a dónde moverlo.");
+        score += Math.min(30, corr.same * 15);
+        applied = {kind: "correction"};
+      }
+    }
+
+    score = Math.max(0, Math.min(100, Math.round(score)));
+    var accepted = score >= BOT_ACCEPT &&
+      (report.issue !== "wrong_location" ||
+       (applied && applied.newLat != null));
+    return {confidence: score, accepted: accepted,
+            reasons: reasons, applied: applied};
+  });
+}
+
+/* ---- capa de la comunidad: lugares y correcciones aceptados ---- */
+function communityHoursText(hours, unknown){
+  if (unknown || !hours) return null;
+  var days = (hours.days || []).join(", ");
+  return (days ? days + " · " : "") + (hours.open || "") +
+         "–" + (hours.close || "");
+}
+function communityPlaceFromDoc(id, d){
+  return {
+    id: "community-" + id,
+    name: String(d.name || d.placeName || "Lugar").slice(0, 120),
+    address: "Lugar de la comunidad dryve",
+    cat: catById(d.category) ? d.category : null,
+    subclass: null,
+    hours: communityHoursText(d.hours, d.hoursUnknown),
+    phone: d.phone || null,
+    website: d.website || null,
+    lat: d.lat, lng: d.lng, community: true,
+    _reportId: id, _category: d.category || null,
+    _hoursRaw: d.hours || null, _hoursUnknown: !!d.hoursUnknown,
+    /* un lugar ajeno no sale en el mapa a ciegas: este dispositivo
+       lo re-investiga contra OpenStreetMap antes de mostrarlo */
+    _verified: placeVerdicts[id] === true
+  };
+}
+function subscribeCommunityPlaces(){
+  if (!reportsDb) return null;
+  return reportsDb.collection("dryve_community_places").limit(500)
+    .onSnapshot(function(snap){
+      var places = [], corrections = [];
+      snap.forEach(function(doc){
+        var d = doc.data() || {};
+        if (d.status !== "accepted" || d.lat == null || d.lng == null) return;
+        if (!(d.botConfidence >= BOT_ACCEPT)) return;
+        if (Math.abs(d.lat) > 90 || Math.abs(d.lng) > 180) return;
+        if (d.kind === "place"){
+          if (botNameLooksReal(d.name || d.placeName))
+            places.push(communityPlaceFromDoc(doc.id, d));
+        }
+        else if (d.kind === "correction") corrections.push({
+          id: doc.id, issue: d.issue, placeKey: d.placeKey || "",
+          placeName: d.placeName || "", detail: d.detail || "",
+          lat: d.lat, lng: d.lng,
+          newLat: d.newLat != null ? d.newLat : null,
+          newLng: d.newLng != null ? d.newLng : null,
+          /* una corrección ajena no se aplica a ciegas: este
+             dispositivo la re-investiga contra OpenStreetMap y
+             solo la aplica si su propio bot también la acepta */
+          _verified: correctionVerdicts[doc.id] === true
+        });
+      });
+      /* lo aceptado en este dispositivo y todavía sin publicar
+         (reglas pendientes) no se pierde al llegar la foto del servidor */
+      communityPlaces.forEach(function(p){
+        if (p._localOnly && !places.some(function(x){ return x.id === p.id; }))
+          places.push(p);
+      });
+      communityCorrections.forEach(function(c){
+        if (c._localOnly &&
+            !corrections.some(function(x){ return x.id === c.id; }))
+          corrections.push(c);
+      });
+      communityPlaces = places;
+      communityCorrections = corrections;
+      verifyCommunityCorrections(corrections);
+      verifyCommunityPlaces(places);
+      renderCommunityMarkers();
+      refreshSignGeoCorrections();
+      applyCorrectionsToCatMarkers();
+    }, function(){ /* reglas todavía sin publicar: la capa queda vacía */ });
+}
+function verifyCommunityPlaces(list){
+  var pending = (list || []).filter(function(p){
+    return !p._verified && !p._localOnly &&
+           placeVerdicts[p._reportId] === undefined;
+  }).slice(0, 12);
+  if (!pending.length || !reportsDb) return;
+  var fb = {db: reportsDb, uid: reportsUid};
+  var chain = Promise.resolve();
+  pending.forEach(function(place){
+    chain = chain.then(function(){
+      return botInvestigate(fb, {
+        _id: place._reportId, _reverify: true, issue: "missing",
+        placeKey: "missing@" + place.lat.toFixed(4) + "," +
+                  place.lng.toFixed(4),
+        placeName: place.name, category: place._category,
+        hours: place._hoursRaw, hoursUnknown: place._hoursUnknown,
+        phone: place.phone || "", website: place.website || "",
+        lat: place.lat, lng: place.lng
+      }).then(function(verdict){
+        /* sin cercanía ni corroboración el techo es menor que al
+           reportar; duplicado en OSM o nombre basura quedan muy
+           por debajo de este corte y no salen */
+        var ok = verdict.confidence >= 62;
+        placeVerdicts[place._reportId] = ok;
+        if (ok){
+          place._verified = true;
+          renderCommunityMarkers();
+        }
+      }).catch(function(){ /* sin respuesta de OSM: no se muestra */ });
+    });
+  });
+}
+function renderCommunityMarkers(){
+  if (!map) return;
+  if (!communityMoveBound){
+    communityMoveBound = true;
+    map.on("moveend", renderCommunityMarkers);
+  }
+  var center = map.getCenter();
+  var visible = {};
+  communityPlaces.forEach(function(place){
+    if (!place._verified && !place._localOnly) return;
+    if (haversine(center.lat, center.lng, place.lat, place.lng) > 45000)
+      return;
+    visible[place.id] = true;
+    if (!communityMarkers[place.id]){
+      var el = pinElement(place, false);
+      el.setAttribute("aria-label", place.name + " (comunidad dryve)");
+      (function(p, element){
+        element.addEventListener("click", function(e){
+          e.stopPropagation();
+          selectPlace(p, false);
+        });
+      })(place, el);
+      communityMarkers[place.id] =
+        new maplibregl.Marker({element: el, anchor: "bottom",
+                               offset: bubbleOffset(46)})
+          .setLngLat([place.lng, place.lat]).addTo(map);
+    }
+  });
+  Object.keys(communityMarkers).forEach(function(id){
+    if (!visible[id]){
+      communityMarkers[id].remove();
+      delete communityMarkers[id];
+    }
+  });
+  icons();
+}
+function verifyCommunityCorrections(list){
+  var pending = (list || []).filter(function(c){
+    return !c._verified && !c._localOnly &&
+           correctionVerdicts[c.id] === undefined;
+  }).slice(0, 12);
+  if (!pending.length || !reportsDb) return;
+  var fb = {db: reportsDb, uid: reportsUid};
+  var chain = Promise.resolve();
+  pending.forEach(function(c){
+    chain = chain.then(function(){
+      return botInvestigate(fb, {
+        _id: c.id, _reverify: true, issue: c.issue,
+        placeKey: c.placeKey, placeName: c.placeName,
+        detail: c.detail, lat: c.lat, lng: c.lng
+      }).then(function(verdict){
+        var ok = verdict.accepted;
+        if (ok && c.issue === "wrong_location"){
+          ok = verdict.applied && verdict.applied.newLat != null &&
+               c.newLat != null &&
+               haversine(verdict.applied.newLat, verdict.applied.newLng,
+                         c.newLat, c.newLng) <= 500;
+        }
+        correctionVerdicts[c.id] = ok;
+        if (ok){
+          c._verified = true;
+          applyCorrectionsToCatMarkers();
+          refreshSignGeoCorrections();
+        }
+      }).catch(function(){ /* sin respuesta de OSM: no se aplica */ });
+    });
+  });
+}
+function correctionFor(place){
+  if (!place || place.community) return null;
+  var key = null;
+  try{ key = placeKey(place); }catch(e){}
+  for (var i = 0; i < communityCorrections.length; i++){
+    var c = communityCorrections[i];
+    if (!c._localOnly && !c._verified) continue;
+    if (key && c.placeKey && c.placeKey === key) return c;
+    if (botNameSim(place.name, c.placeName) >= 0.85 &&
+        haversine(place.lat, place.lng, c.lat, c.lng) <= 250)
+      return c;
+  }
+  return null;
+}
+/* aplica las correcciones aceptadas a una lista de lugares de OSM:
+   oculta el que ya no existe, renombra y mueve el pin corrido */
+function applyCorrectionsToPlaces(places){
+  if (!communityCorrections.length) return places;
+  var out = [];
+  (places || []).forEach(function(p){
+    var c = correctionFor(p);
+    if (!c){ out.push(p); return; }
+    if (c.issue === "gone") return;
+    var copy = {};
+    Object.keys(p).forEach(function(k){ copy[k] = p[k]; });
+    if (c.issue === "renamed" && c.detail) copy.name = c.detail;
+    if (c.issue === "wrong_location" && c.newLat != null){
+      copy.lat = c.newLat; copy.lng = c.newLng;
+    }
+    out.push(copy);
+  });
+  return out;
+}
+function applyCorrectionsToCatMarkers(){
+  if (!communityCorrections.length || typeof catMarkers === "undefined")
+    return;
+  catMarkers = catMarkers.filter(function(m){
+    var c = correctionFor(m.place);
+    if (!c) return true;
+    if (c.issue === "gone"){ m.marker.remove(); return false; }
+    if (c.issue === "renamed" && c.detail) m.place.name = c.detail;
+    if (c.issue === "wrong_location" && c.newLat != null){
+      m.place.lat = c.newLat; m.place.lng = c.newLng;
+      m.marker.setLngLat([c.newLng, c.newLat]);
+    }
+    return true;
+  });
+}
+/* letreros GeoJSON (zoom < 14): se filtran/renombran/mueven igual */
+function refreshSignGeoCorrections(){
+  if (!communityCorrections.length) return;
+  if (typeof signGeoData === "undefined" || !signGeoData.features) return;
+  var changed = false;
+  var features = [];
+  signGeoData.features.forEach(function(f){
+    var coords = f.geometry && f.geometry.coordinates;
+    if (!coords){ features.push(f); return; }
+    var probe = {name: f.properties.name, lat: coords[1], lng: coords[0]};
+    var c = correctionFor(probe);
+    if (!c){ features.push(f); return; }
+    changed = true;
+    if (c.issue === "gone") return;
+    if (c.issue === "renamed" && c.detail) f.properties.name = c.detail;
+    if (c.issue === "wrong_location" && c.newLat != null)
+      f.geometry.coordinates = [c.newLng, c.newLat];
+    features.push(f);
+  });
+  if (!changed) return;
+  signGeoData = {type: "FeatureCollection", features: features};
+  try{
+    var src = map && map.getSource("dryve-signs-geo");
+    if (src) src.setData(signGeoData);
+  }catch(e){}
+}
+
+/* ---- estado del reporte en el panel: investigando/aceptado/en revisión ---- */
+function botStatusHTML(state, verdict, report, publishNote){
+  var head, sub, bubble;
+  if (state === "investigating"){
+    bubble = wbubble("search", "#05c8f7", 44);
+    head = "El bot está investigando…";
+    sub = "Busca en OpenStreetMap cerca del punto, revisa duplicados " +
+          "y distancia, y puntúa la confianza. Si ve que es verdad, " +
+          "lo acepta solo.";
+  } else if (state === "accepted"){
+    bubble = wbubble("check", "#22c55e", 44);
+    head = "Aceptado por el bot";
+    sub = report.issue === "missing"
+      ? "«" + report.placeName + "» ya sale en el mapa de dryve como " +
+        "lugar de la comunidad, con su categoría" +
+        (report.hours ? " y horario" : "") + "."
+      : report.issue === "gone"
+        ? "«" + report.placeName + "» queda oculto en dryve."
+        : report.issue === "renamed"
+          ? "Ahora se muestra como «" + report.detail + "» en dryve."
+          : "El pin de «" + report.placeName +
+            "» se movió al punto real que encontró el bot.";
+  } else {
+    bubble = wbubble("clock", "#f5b921", 44);
+    head = "En revisión";
+    sub = "El bot investigó y todavía duda, así que no lo aplicó " +
+          "solo. Tu reporte quedó guardado para revisión.";
+  }
+  var html = '<div class="place-report-success bot-status">' + bubble +
+    '<div><h3>' + esc(head) + '</h3><p>' + esc(sub) + '</p>';
+  if (verdict){
+    html += '<p class="bot-confidence">Confianza del bot: <b>' +
+      verdict.confidence + '%</b></p>';
+    if (verdict.reasons && verdict.reasons.length){
+      html += '<ul class="bot-reasons">' + verdict.reasons.map(function(r){
+        return '<li>' + esc(r) + '</li>';
+      }).join("") + '</ul>';
+    }
+  }
+  if (state === "investigating")
+    html += '<div class="bot-spinner" aria-hidden="true"><span></span></div>';
+  if (publishNote)
+    html += '<p class="bot-publish-note">' + esc(publishNote) + '</p>';
+  html += '<p>Ganaste <b>+20 puntos</b> por reportar.</p></div></div>';
+  return html;
+}
+/* corre el bot sobre un reporte ya guardado en Firebase y pinta el
+   estado en el panel; si acepta, publica el lugar/corrección en
+   dryve_community_places y lo aplica ya en este dispositivo */
+function runBotForReport(panel, fb, ref, report, closePanel){
+  report._id = ref.id;
+  panel.innerHTML = botStatusHTML("investigating", null, report, null);
+  icons();
+  return botInvestigate(fb, report).then(function(verdict){
+    var status = verdict.accepted ? "accepted" : "in_review";
+    var publishNote = null;
+    var jobs = [];
+    var update = {
+      status: status,
+      botConfidence: verdict.confidence,
+      botReasons: verdict.reasons.slice(0, 6),
+      botCheckedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    if (verdict.accepted)
+      update.acceptedAt = firebase.firestore.FieldValue.serverTimestamp();
+    /* primero se marca el reporte aceptado y después se publica:
+       las reglas de dryve_community_places exigen ese orden */
+    var updateJob = ref.update(update).catch(function(err){
+      if (err && err.code === "permission-denied")
+        publishNote = "Ojo: Firebase todavía no deja marcar el estado " +
+          "del reporte (faltan las reglas nuevas de dryve_place_reports). " +
+          "El estado que ves es el del bot en tu dispositivo.";
+    });
+    jobs.push(updateJob);
+    if (verdict.accepted){
+      var doc = {
+        kind: verdict.applied.kind,
+        issue: report.issue,
+        placeKey: report.placeKey,
+        placeName: report.placeName,
+        name: report.placeName,
+        detail: report.detail || "",
+        category: report.category || null,
+        hoursUnknown: !!report.hoursUnknown,
+        hours: report.hours || null,
+        phone: report.phone || "",
+        website: report.website || "",
+        lat: report.lat, lng: report.lng,
+        newLat: verdict.applied.newLat != null ? verdict.applied.newLat : null,
+        newLng: verdict.applied.newLng != null ? verdict.applied.newLng : null,
+        reporterId: fb.uid,
+        reportId: ref.id,
+        status: "accepted",
+        botConfidence: verdict.confidence,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      jobs.push(updateJob.then(function(){
+        return fb.db.collection("dryve_community_places").doc(ref.id)
+          .set(doc);
+      }).then(function(){ return true; }, function(err){
+          if (err && err.code === "permission-denied")
+            publishNote = "El bot lo aceptó y ya se aplica en tu " +
+              "dispositivo, pero Firebase todavía no deja publicarlo " +
+              "para todos: faltan las reglas de dryve_community_places.";
+          return false;
+        }).then(function(published){
+          /* se aplica ya en este dispositivo, publicado o no */
+          if (doc.kind === "place"){
+            var p = communityPlaceFromDoc(ref.id, doc);
+            p._localOnly = !published;
+            p._verified = true;
+            placeVerdicts[ref.id] = true;
+            communityPlaces = communityPlaces.filter(function(x){
+              return x.id !== p.id;
+            });
+            communityPlaces.push(p);
+            renderCommunityMarkers();
+          } else {
+            var c = {
+              id: ref.id, issue: doc.issue, placeKey: doc.placeKey,
+              placeName: doc.placeName, detail: doc.detail,
+              lat: doc.lat, lng: doc.lng,
+              newLat: doc.newLat, newLng: doc.newLng,
+              _localOnly: !published, _verified: true
+            };
+            correctionVerdicts[ref.id] = true;
+            communityCorrections = communityCorrections.filter(function(x){
+              return x.id !== c.id;
+            });
+            communityCorrections.push(c);
+            applyCorrectionsToCatMarkers();
+            refreshSignGeoCorrections();
+          }
+        }));
+    }
+    return Promise.all(jobs).then(function(){
+      panel.innerHTML =
+        botStatusHTML(status === "accepted" ? "accepted" : "in_review",
+                      verdict, report, publishNote) +
+        '<div class="place-report-actions">' +
+          '<button class="pr-send" id="bot-report-done">Listo</button>' +
+        '</div>';
+      icons();
+      var doneBtn = panel.querySelector("#bot-report-done");
+      if (doneBtn) doneBtn.addEventListener("click", closePanel);
+      toast(verdict.accepted
+        ? "El bot lo aceptó: ya está aplicado en dryve"
+        : "El bot lo dejó en revisión", 4600);
+      return verdict;
+    });
+  }).catch(function(){
+    panel.innerHTML =
+      botStatusHTML("in_review",
+        {confidence: 0,
+         reasons: ["El bot no pudo terminar de investigar ahora."]},
+        report, null) +
+      '<div class="place-report-actions">' +
+        '<button class="pr-send" id="bot-report-done">Listo</button>' +
+      '</div>';
+    icons();
+    var doneBtn = panel.querySelector("#bot-report-done");
+    if (doneBtn) doneBtn.addEventListener("click", closePanel);
+  });
+}
+
 /* ================= reportar un lugar del mapa =================
    Tres opciones exactas y una sola colección: dryve_place_reports
    con placeKey, placeName, lat, lng, issue, detail, reporterId y
@@ -6716,7 +7626,7 @@ function bindPlaceReport(place){
   function renderPanel(){
     panel.innerHTML =
       '<h3>¿Qué está mal con este lugar?</h3>' +
-      '<p class="prp-sub">Cuéntalo y dryve lo revisa. Ganas <b>+20 puntos</b> cuando el reporte se envía.</p>' +
+      '<p class="prp-sub">Cuéntalo y el bot de dryve lo investiga un poco en OpenStreetMap: si ve que es verdad lo acepta y aplica el cambio solo; si duda, queda en revisión. Ganas <b>+20 puntos</b> cuando el reporte se envía.</p>' +
       '<div class="place-report-options" role="group" aria-label="Tipo de reporte">' +
       options.map(function(o){
         return '<button data-place-issue="' + o.id + '" aria-pressed="false">' +
@@ -6804,34 +7714,26 @@ function bindPlaceReport(place){
       sendBtn.textContent = "Enviando…";
     }
     if (cancelBtn) cancelBtn.disabled = true;
+    var reportData = {
+      placeKey: placeKey(place),
+      placeName: String(place.name || "").slice(0, 120),
+      lat: place.lat,
+      lng: place.lng,
+      issue: issue,
+      detail: detail
+    };
     ensureFb().then(function(fb){
-      return fb.db.collection("dryve_place_reports").add({
-        placeKey: placeKey(place),
-        placeName: String(place.name || "").slice(0, 120),
-        lat: place.lat,
-        lng: place.lng,
-        issue: issue,
-        detail: detail,
+      return fb.db.collection("dryve_place_reports").add(Object.assign({
         reporterId: fb.uid,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, reportData)).then(function(ref){
+        sending = false;
+        sent = true;
+        awardPoints(20, "Reportaste un lugar");
+        playDryveSound();
+        toast("Reporte enviado: el bot lo está investigando");
+        return runBotForReport(panel, fb, ref, reportData, closePanel);
       });
-    }).then(function(){
-      sending = false;
-      sent = true;
-      panel.innerHTML =
-        '<div class="place-report-success">' +
-          wbubble("check", "#22c55e", 44) +
-          '<div><h3>Reporte enviado</h3>' +
-          '<p>Gracias por avisar. Ganaste <b>+20 puntos</b>.</p></div>' +
-        '</div>' +
-        '<div class="place-report-actions">' +
-          '<button class="pr-send" id="place-report-done">Listo</button>' +
-        '</div>';
-      icons();
-      $("#place-report-done").addEventListener("click", closePanel);
-      awardPoints(20, "Reportaste un lugar");
-      playDryveSound();
-      toast("Reporte enviado: gracias por avisar");
     }).catch(function(err){
       sending = false;
       if (sendBtn){
@@ -6850,6 +7752,191 @@ function bindPlaceReport(place){
     if (!panel.innerHTML || sent){
       issue = null;
       sent = false;
+      renderPanel();
+    }
+    panel.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+    requestAnimationFrame(function(){
+      panel.scrollIntoView({behavior:"smooth", block:"nearest"});
+    });
+  });
+}
+/* ================= reportar lugar faltante =================
+   Desde el pin al mantener presionado: nombre, categoría, horario
+   (días + apertura/cierre, o «No sé el horario»), teléfono y web
+   opcionales. Va a la misma colección dryve_place_reports con
+   issue "missing" y los campos del formulario; dryve lo revisa
+   antes de agregarlo al mapa. Los +20 solo cuando Firebase acepta;
+   si la regla todavía no permite estos campos, se dice honesto y
+   el formulario queda listo para reintentar sin perder lo escrito. */
+function bindMissingPlace(place){
+  var btn = $("#missing-place-btn"), panel = $("#missing-place-panel");
+  if (!btn || !panel) return;
+  var cat = null, unknownHours = false, sending = false, sent = false;
+  var days = [true, true, true, true, true, true, true]; // lun..dom
+  var dayLabels = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+  var cats = CATS.concat([{id:"otro", label:"Otro", icon:"pin", color:"#9b5de5"}]);
+  function renderPanel(){
+    panel.innerHTML =
+      '<h3>¿Qué lugar falta aquí?</h3>' +
+      '<p class="prp-sub">Cuéntanos qué hay en este punto: el bot de dryve lo investiga un poco en OpenStreetMap y si ve que es verdad lo acepta y lo agrega al mapa solo; si duda, queda en revisión. Ganas <b>+20 puntos</b> cuando el reporte se envía.</p>' +
+      '<div class="mp-field"><label for="mp-name">Nombre del lugar</label>' +
+        '<input type="text" id="mp-name" maxlength="120" placeholder="Ej.: Fonda La Esquina" autocomplete="off"></div>' +
+      '<div class="mp-field"><label>Categoría</label>' +
+        '<div class="mp-cats" role="group" aria-label="Categoría del lugar">' +
+        cats.map(function(c){
+          return '<button data-mp-cat="' + c.id + '" aria-pressed="false">' +
+            wbubble(c.icon, c.color, 26) + esc(c.label) + '</button>';
+        }).join("") +
+        '</div></div>' +
+      '<div class="mp-field"><label>Horario</label>' +
+        '<div class="mp-hours-box" id="mp-hours-box">' +
+          '<div class="mp-days" role="group" aria-label="Días que abre">' +
+          dayLabels.map(function(d, i){
+            return '<button data-mp-day="' + i + '" class="sel" aria-pressed="true">' + d + '</button>';
+          }).join("") +
+          '</div>' +
+          '<div class="mp-hours" style="margin-top:8px">' +
+            '<div><label for="mp-open">Abre</label><input type="time" id="mp-open" value="08:00"></div>' +
+            '<div><label for="mp-close">Cierra</label><input type="time" id="mp-close" value="20:00"></div>' +
+          '</div>' +
+        '</div>' +
+        '<button class="mp-unknown" id="mp-unknown" aria-pressed="false">' +
+          wbubble("clock", "#f5b921", 32) + 'No sé el horario</button>' +
+      '</div>' +
+      '<div class="mp-field"><label for="mp-phone">Teléfono (opcional)</label>' +
+        '<input type="tel" id="mp-phone" maxlength="30" placeholder="Ej.: 6000-0000" autocomplete="off"></div>' +
+      '<div class="mp-field"><label for="mp-web">Página web o red social (opcional)</label>' +
+        '<input type="url" id="mp-web" maxlength="200" placeholder="Ej.: instagram.com/…" autocomplete="off"></div>' +
+      '<div class="place-report-error" id="mp-error" role="alert" hidden></div>' +
+      '<div class="place-report-actions">' +
+        '<button class="pr-cancel" id="mp-cancel">Cancelar</button>' +
+        '<button class="pr-send" id="mp-send">' + wicon("send", 19) + 'Enviar reporte</button>' +
+      '</div>';
+    icons();
+    panel.querySelectorAll("[data-mp-cat]").forEach(function(catBtn){
+      catBtn.addEventListener("click", function(){
+        cat = catBtn.dataset.mpCat;
+        panel.querySelectorAll("[data-mp-cat]").forEach(function(b){
+          var on = b.dataset.mpCat === cat;
+          b.classList.toggle("sel", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        hideError();
+      });
+    });
+    panel.querySelectorAll("[data-mp-day]").forEach(function(dayBtn){
+      dayBtn.addEventListener("click", function(){
+        var i = Number(dayBtn.dataset.mpDay);
+        days[i] = !days[i];
+        dayBtn.classList.toggle("sel", days[i]);
+        dayBtn.setAttribute("aria-pressed", days[i] ? "true" : "false");
+        hideError();
+      });
+    });
+    $("#mp-unknown").addEventListener("click", function(){
+      unknownHours = !unknownHours;
+      this.classList.toggle("sel", unknownHours);
+      this.setAttribute("aria-pressed", unknownHours ? "true" : "false");
+      $("#mp-hours-box").hidden = unknownHours;
+      hideError();
+    });
+    $("#mp-cancel").addEventListener("click", closePanel);
+    $("#mp-send").addEventListener("click", sendReport);
+  }
+  function showError(msg){
+    var box = $("#mp-error");
+    if (!box) return;
+    box.textContent = msg;
+    box.hidden = false;
+    box.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+  function hideError(){
+    var box = $("#mp-error");
+    if (box) box.hidden = true;
+  }
+  function closePanel(){
+    panel.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+  }
+  function sendReport(){
+    if (sending || sent) return;
+    var name = $("#mp-name").value.trim().slice(0, 120);
+    if (!name){
+      showError("Escribe el nombre del lugar para poder enviar el reporte.");
+      $("#mp-name").focus();
+      return;
+    }
+    if (!cat){
+      showError("Elige la categoría del lugar (si ninguna encaja, toca Otro).");
+      return;
+    }
+    var hours = null;
+    if (!unknownHours){
+      var open = $("#mp-open").value, close = $("#mp-close").value;
+      if (!days.some(Boolean)){
+        showError("Elige al menos un día que abre, o toca «No sé el horario».");
+        return;
+      }
+      if (!open || !close){
+        showError("Pon la hora de apertura y de cierre, o toca «No sé el horario».");
+        return;
+      }
+      hours = {
+        days: dayLabels.filter(function(_, i){ return days[i]; }),
+        open: open, close: close
+      };
+    }
+    var phone = $("#mp-phone").value.trim().slice(0, 30);
+    var web = $("#mp-web").value.trim().slice(0, 200);
+    sending = true;
+    hideError();
+    var sendBtn = $("#mp-send"), cancelBtn = $("#mp-cancel");
+    if (sendBtn){ sendBtn.disabled = true; sendBtn.textContent = "Enviando…"; }
+    if (cancelBtn) cancelBtn.disabled = true;
+    var reportData = {
+      placeKey: "missing@" + place.lat.toFixed(4) + "," + place.lng.toFixed(4),
+      placeName: name,
+      lat: place.lat,
+      lng: place.lng,
+      issue: "missing",
+      detail: "",
+      category: cat,
+      hoursUnknown: unknownHours,
+      hours: hours,
+      phone: phone,
+      website: web
+    };
+    ensureFb().then(function(fb){
+      return fb.db.collection("dryve_place_reports").add(Object.assign({
+        reporterId: fb.uid,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, reportData)).then(function(ref){
+        sending = false;
+        sent = true;
+        awardPoints(20, "Reportaste un lugar faltante");
+        playDryveSound();
+        toast("Lugar reportado: el bot lo está investigando");
+        return runBotForReport(panel, fb, ref, reportData, closePanel);
+      });
+    }).catch(function(err){
+      sending = false;
+      if (sendBtn){
+        sendBtn.disabled = false;
+        sendBtn.innerHTML = wicon("send", 19) + 'Reintentar';
+        icons();
+      }
+      if (cancelBtn) cancelBtn.disabled = false;
+      showError(err && err.code === "permission-denied"
+        ? "Firebase todavía no aceptó el reporte: falta publicar la regla de dryve_place_reports con los campos de lugar faltante (category, hours, phone, website). No se envió nada y no ganaste puntos todavía. Toca Reintentar cuando esté activada."
+        : "No se pudo enviar el reporte ahora. No se envió nada y no ganaste puntos todavía. Revisa tu conexión y toca Reintentar.");
+    });
+  }
+  btn.addEventListener("click", function(){
+    if (!panel.hidden){ closePanel(); return; }
+    if (!panel.innerHTML || sent){
+      cat = null; unknownHours = false; sent = false;
+      days = [true, true, true, true, true, true, true];
       renderPanel();
     }
     panel.hidden = false;
@@ -7628,6 +8715,22 @@ function searchPlaces(q, limit){
     places.forEach(function(p){
       delete p._cc; delete p._imp; delete p._score; delete p._dist;
     });
+    if (typeof applyCorrectionsToPlaces === "function")
+      places = applyCorrectionsToPlaces(places);
+    /* lugares de la comunidad aceptados por el bot también se buscan */
+    if (typeof communityPlaces !== "undefined" && communityPlaces.length){
+      communityPlaces.forEach(function(p){
+        if (!p._verified && !p._localOnly) return;
+        if (botNameSim(p.name, q) < 0.55 &&
+            normText(p.name).indexOf(qNorm) === -1) return;
+        var dup = places.some(function(x){
+          return botNameSim(x.name, p.name) >= 0.85 &&
+                 haversine(x.lat, x.lng, p.lat, p.lng) <= 300;
+        });
+        if (!dup) places.unshift(p);
+      });
+      places = places.slice(0, limit || 8);
+    }
     return places;
   });
 }
@@ -7765,13 +8868,20 @@ function overpassFetch(query){
   }
   return attempt(0);
 }
-/* ================= ajuste a acera / ciclovía =================
-   Solo mueve dónde se dibuja la personita o la bici, nunca la ruta.
-   Con datos reales de OpenStreetMap (Overpass): caminando busca la
-   acera o sendero peatonal cercano; en bici, primero la ciclovía
-   cercana y, si no hay, la orilla de la calle o la acera. Si OSM no
-   trae nada cerca, se queda el GPS tal cual. La zona se cachea y
-   solo se vuelve a consultar al moverse de zona. */
+/* ================= ajuste a la vía / acera / ciclovía =================
+   Solo mueve dónde se dibuja tu presencia, nunca la ruta.
+   Con datos reales de OpenStreetMap (Overpass): en carro, lógica de
+   vía siempre activa (con o sin ruta): el carro se pega a la calle
+   más cercana y coherente con rumbo y velocidad, avanza recto por
+   esa vía con el rumbo de la calle y solo cambia de vía en un cruce
+   real o si el GPS se aleja de forma sostenida; nada de saltar entre
+   calles paralelas ni de ir por medio campo por ruido del GPS. Si de
+   verdad está fuera de vía (estacionamiento, campo, lejos de toda
+   calle), se muestra donde está. Caminando busca la acera o sendero
+   peatonal cercano; en bici, primero la ciclovía cercana y, si no
+   hay, la orilla de la calle o la acera. La zona se cachea en memoria
+   y en el dispositivo, así que sin conexión se sigue pegando a la
+   vía con los datos guardados si los hay. */
 var snapCache = [];          // [{lat,lng,ways,at}]
 var snapInFlight = false;
 var snapLastFetchAt = 0;
@@ -7815,7 +8925,8 @@ function snapSegmentPoint(lat, lng, a, b, offset, fixedSide){
   var oy = cy + ny * sideSign * (offset || 0);
   var ll = snapLatLng(ox, oy, lat, lng);
   return {
-    lat: ll.lat, lng: ll.lng, sideSign: sideSign,
+    lat: ll.lat, lng: ll.lng, sideSign: sideSign, t: t, segLen: len,
+    bearing: (Math.atan2(ux, uy) * 180 / Math.PI + 360) % 360,
     dist: Math.sqrt((p.x - ox) * (p.x - ox) + (p.y - oy) * (p.y - oy))
   };
 }
@@ -7909,6 +9020,16 @@ function snapSpecsForWay(tags, mode){
     if (["footway","path","pedestrian","living_street"].indexOf(hw) !== -1)
       return [{kind:"sidewalk", offset:0, side:null}];
   }
+  if (mode === "car"){
+    /* solo vías donde un carro puede ir: nada de aceras, senderos,
+       ciclovías ni vías cerradas a vehículos. Se pega al centro de
+       la vía (offset 0), recto por la calle. */
+    if (!isRoad) return [];
+    var mv = String(tags.motor_vehicle || "").toLowerCase();
+    var veh = String(tags.vehicle || "").toLowerCase();
+    if (mv === "no" || veh === "no") return [];
+    return [{kind:"road", offset:0, side:null}];
+  }
   return [];
 }
 function computeSnap(lat, lng, ways, mode){
@@ -7954,21 +9075,339 @@ function computeSnap(lat, lng, ways, mode){
     return c.dist + (c.kind === "sidewalk" ? 8 : 0);
   });
 }
+/* ================= lógica de vía del carro (map matching) =================
+   El carro recuerda en qué vía va. Cada lectura se puntúa contra las
+   calles cercanas por distancia, coherencia con el rumbo, clase de
+   vía y continuidad: la vía actual lleva ventaja, así un brinco del
+   GPS hacia una calle paralela no teletransporta el carro. Solo se
+   cambia de vía en un cruce real (el rumbo gira hacia la calle que
+   cruza) o si el GPS queda lejos de la vía actual y cerca de otra de
+   forma sostenida. Lejos de toda calle, sin vía: se dibuja el GPS
+   real (estacionamiento, campo). */
+var carMatch = {snap:null, candKey:null, candSince:0, offSince:0};
+function wayCum(way){
+  if (way._cum) return way._cum;
+  var cum = [0], total = 0;
+  for (var i = 1; i < way.geometry.length; i++){
+    total += haversine(way.geometry[i - 1].lat, way.geometry[i - 1].lon,
+                       way.geometry[i].lat, way.geometry[i].lon);
+    cum.push(total);
+  }
+  way._cum = cum;
+  way._total = total;
+  return cum;
+}
+function wayPointAt(way, cumAt){
+  var cum = wayCum(way), g = way.geometry;
+  cumAt = Math.max(0, Math.min(way._total, cumAt));
+  var i = 0;
+  while (i < cum.length - 2 && cum[i + 1] < cumAt) i++;
+  var seg = cum[i + 1] - cum[i];
+  var t = seg > 0 ? (cumAt - cum[i]) / seg : 0;
+  return {
+    lat: g[i].lat + (g[i + 1].lat - g[i].lat) * t,
+    lng: g[i].lon + (g[i + 1].lon - g[i].lon) * t
+  };
+}
+function roadHeadingAt(way, cumAt, dirSign){
+  /* rumbo de la calle mirando un tramo adelante en el sentido de
+     marcha: recto si la vía va recta, gira solo donde la vía gira */
+  var a = wayPointAt(way, cumAt - 7 * dirSign);
+  var b = wayPointAt(way, cumAt + 28 * dirSign);
+  if (haversine(a.lat, a.lng, b.lat, b.lng) < 4){
+    var c = wayPointAt(way, cumAt - 20 * dirSign);
+    var d = wayPointAt(way, cumAt + 20 * dirSign);
+    if (haversine(c.lat, c.lng, d.lat, d.lng) < 2) return null;
+    return bearingBetween(c.lat, c.lng, d.lat, d.lng);
+  }
+  return bearingBetween(a.lat, a.lng, b.lat, b.lng);
+}
+function roadClassPenalty(tags){
+  var hw = tags.highway || "";
+  if (hw === "service"){
+    var svc = String(tags.service || "").toLowerCase();
+    if (svc === "driveway") return 12;
+    if (svc === "parking_aisle") return 10;
+    return 9;
+  }
+  var table = {motorway:0, trunk:0, primary:0, motorway_link:1,
+    trunk_link:1, primary_link:1, secondary:1, secondary_link:1,
+    tertiary:1.5, tertiary_link:1.5, unclassified:2.5,
+    residential:2.5, road:5, living_street:4, track:14};
+  return table[hw] != null ? table[hw] : 6;
+}
+function wayBBoxFar(way, lat, lng, padM){
+  if (!way._bbox){
+    var minLat = 90, maxLat = -90, minLng = 180, maxLng = -180;
+    way.geometry.forEach(function(p){
+      if (p.lat < minLat) minLat = p.lat;
+      if (p.lat > maxLat) maxLat = p.lat;
+      if (p.lon < minLng) minLng = p.lon;
+      if (p.lon > maxLng) maxLng = p.lon;
+    });
+    way._bbox = [minLat, maxLat, minLng, maxLng];
+  }
+  var dLat = padM / 111320;
+  var dLng = padM / (111320 * Math.cos(lat * Math.PI / 180));
+  var b = way._bbox;
+  return lat < b[0] - dLat || lat > b[1] + dLat ||
+         lng < b[2] - dLng || lng > b[3] + dLng;
+}
+function waysConnected(a, b){
+  /* ¿comparten un nodo extremo? (la misma calle partida en dos vías
+     de OSM, o el cruce donde se encuentran) */
+  var ea = [a.geometry[0], a.geometry[a.geometry.length - 1]];
+  var eb = [b.geometry[0], b.geometry[b.geometry.length - 1]];
+  for (var i = 0; i < 2; i++)
+    for (var j = 0; j < 2; j++)
+      if (haversine(ea[i].lat, ea[i].lon, eb[j].lat, eb[j].lon) <= 5)
+        return true;
+  return false;
+}
+function carSnapCandidates(lat, lng, ways, heading, speed){
+  var byWay = {};
+  var cur = carMatch.snap;
+  (ways || []).forEach(function(way){
+    var tags = way.tags || {};
+    if (!snapSpecsForWay(tags, "car").length) return;
+    if (!way.geometry || way.geometry.length < 2) return;
+    if (wayBBoxFar(way, lat, lng, 80)) return;
+    var cum = wayCum(way);
+    for (var i = 0; i < way.geometry.length - 1; i++){
+      var pt = snapSegmentPoint(lat, lng, way.geometry[i],
+                                way.geometry[i + 1], 0, null);
+      if (!pt || pt.dist > 78) continue;
+      var cumAt = cum[i] + pt.t * (cum[i + 1] - cum[i]);
+      /* sentido de marcha sobre la vía: el que coincide con el rumbo;
+         si no hay rumbo, el que ya traía en esta vía, o el de OSM */
+      var dirSign;
+      if (heading != null && speed > 1.2)
+        dirSign = Math.abs(angleDiff(pt.bearing, heading)) <= 90 ? 1 : -1;
+      else if (cur && String(cur.wayId) === String(way.id) && cur.dirSign)
+        dirSign = cur.dirSign;
+      else if (heading != null)
+        dirSign = Math.abs(angleDiff(pt.bearing, heading)) <= 90 ? 1 : -1;
+      else dirSign = 1;
+      var roadHeading = roadHeadingAt(way, cumAt, dirSign);
+      if (roadHeading == null)
+        roadHeading = dirSign > 0 ? pt.bearing : (pt.bearing + 180) % 360;
+      var hDiff = (heading != null && speed > 1.6)
+        ? Math.abs(angleDiff(roadHeading, heading)) : 0;
+      var score = pt.dist + roadClassPenalty(tags);
+      /* rumbo incoherente con la calle (la que cruza, la paralela en
+         sentido contrario): castigo fuerte para no saltar a ella */
+      if (hDiff > 75) score += 30;
+      else if (hDiff > 50) score += 16;
+      else if (hDiff > 30) score += 7;
+      else score += hDiff * 0.12;
+      /* sentido contrario en vía de un solo sentido: probablemente
+         es la calzada de al lado */
+      var oneway = String(tags.oneway || "").toLowerCase();
+      var legalDir = (oneway === "yes" || oneway === "true" || oneway === "1") ? 1
+        : (oneway === "-1" || oneway === "reverse") ? -1 : 0;
+      if (legalDir && dirSign !== legalDir && speed > 2.5) score += 24;
+      /* continuidad: la vía en la que ya vas lleva ventaja; su
+         continuación recta tras un nodo de OSM, casi la misma */
+      if (cur){
+        if (String(cur.wayId) === String(way.id)) score -= 13;
+        else if (cur.way && waysConnected(cur.way, way) &&
+                 cur.heading != null &&
+                 Math.abs(angleDiff(roadHeading, cur.heading)) < 28)
+          score -= 10;
+      }
+      var cand = {
+        mode:"car", kind:"road", lat:pt.lat, lng:pt.lng, dist:pt.dist,
+        way:way, wayId:way.id, offset:0, side:null, sideSign:1,
+        sourceLat:lat, sourceLng:lng, heading:roadHeading,
+        dirSign:dirSign, cum:cumAt, hDiff:hDiff, score:score
+      };
+      var prev = byWay[String(way.id)];
+      if (!prev || cand.score < prev.score) byWay[String(way.id)] = cand;
+    }
+  });
+  var list = Object.keys(byWay).map(function(k){ return byWay[k]; });
+  list.sort(function(a, b){ return a.score - b.score; });
+  return list;
+}
+function updateCarSnap(lat, lng, ways){
+  var now = Date.now();
+  var speed = (typeof gps !== "undefined" && gps && gps.speed != null)
+    ? gps.speed : 0;
+  var acc = (typeof gps !== "undefined" && gps && gps.lastAcc)
+    ? gps.lastAcc : 30;
+  var heading = null;
+  if (typeof gps !== "undefined" && gps && gps.heading != null && speed > 1.6)
+    heading = gps.heading;
+  else if (typeof gps !== "undefined" && gps && gps.dispHeading != null)
+    heading = gps.dispHeading;
+  else if (userHeading != null) heading = userHeading;
+  /* cuánto ruido se perdona antes de soltar la vía: en marcha el
+     carro va en una calle aunque el GPS caiga en el campo de al lado;
+     detenido, si está lejos de la calle es que está fuera de vía */
+  var accPad = Math.min(14, Math.max(0, (acc - 18) * 0.35));
+  var engage = (speed > 4 ? 46 : speed > 1.5 ? 34 : 24) + accPad;
+  var stay = engage + 14;
+  var inLot = typeof gps !== "undefined" && gps && gps.parkInLot;
+  function headingAligned(roadHeading){
+    if (heading == null || roadHeading == null) return false;
+    var d = Math.abs(angleDiff(roadHeading, heading));
+    return d < 32 || d > 148;
+  }
+  /* detenido o lento pero alineado con la calle (tranque, semáforo,
+     GPS de iPad desviado): también es ir en esa vía. En un
+     estacionamiento detectado, no: ahí manda la posición real. */
+  if (speed <= 1.5 && !inLot && carMatch.snap &&
+      headingAligned(carMatch.snap.heading))
+    stay = Math.max(stay, 46);
+  var candidates = carSnapCandidates(lat, lng, ways, heading, speed);
+  var best = candidates.length ? candidates[0] : null;
+  var cur = carMatch.snap;
+  function accept(cand){
+    carMatch.snap = cand;
+    carMatch.candKey = null;
+    carMatch.candSince = 0;
+    carMatch.offSince = 0;
+    return cand;
+  }
+  function stayOn(cand){
+    /* seguir en la vía actual sin borrar el temporizador de un
+       posible cambio sostenido a otra vía */
+    carMatch.snap = cand;
+    return cand;
+  }
+  function sustained(cand, ms){
+    var key = String(cand.wayId);
+    if (carMatch.candKey !== key){
+      carMatch.candKey = key;
+      carMatch.candSince = now;
+      return ms <= 0;
+    }
+    return now - carMatch.candSince >= ms;
+  }
+  if (!cur){
+    carMatch.offSince = 0;
+    var engageHere = engage;
+    if (best && speed <= 1.5 && !inLot && headingAligned(best.heading) &&
+        roadClassPenalty(best.way.tags || {}) <= 2.5)
+      engageHere = Math.max(engageHere, 40 + accPad * 0.5);
+    if (best && best.dist <= engageHere){
+      /* detenido junto a un pasillo de parqueo o entrada: eso es
+         estar fuera de la calle, se muestra donde está */
+      var svc = String((best.way.tags || {}).service || "").toLowerCase();
+      if (speed < 0.8 && best.dist > 7 &&
+          (svc === "parking_aisle" || svc === "driveway"))
+        return null;
+      return accept(best);
+    }
+    return null;
+  }
+  /* proyección sobre la vía actual aunque ya no venga en la zona
+     cacheada: la vía se recuerda y el carro sigue recto por ella */
+  var curProj = projectOnSnapWay(lat, lng, cur);
+  var curCand = null;
+  candidates.forEach(function(c){
+    if (String(c.wayId) === String(cur.wayId)) curCand = c;
+  });
+  if (!curCand && curProj){
+    var rh = roadHeadingAt(cur.way, curProj.cum != null ? curProj.cum : cur.cum,
+                           cur.dirSign || 1);
+    curCand = Object.assign({}, cur, {
+      lat:curProj.lat, lng:curProj.lng, dist:curProj.dist,
+      sourceLat:lat, sourceLng:lng,
+      cum:curProj.cum != null ? curProj.cum : cur.cum,
+      heading:rh != null ? rh : cur.heading,
+      hDiff:(heading != null && speed > 1.6 && rh != null)
+        ? Math.abs(angleDiff(rh, heading)) : 0,
+      score:curProj.dist - 13
+    });
+  }
+  var curDist = curCand ? curCand.dist : Infinity;
+  if (curDist <= stay){
+    carMatch.offSince = 0;
+    if (!best || String(best.wayId) === String(cur.wayId)){
+      carMatch.candKey = null;
+      carMatch.candSince = 0;
+      return stayOn(curCand);
+    }
+    /* continuación recta de la misma calle (OSM la parte en el cruce):
+       se sigue derecho sin drama */
+    if (waysConnected(cur.way, best.way) && cur.heading != null &&
+        Math.abs(angleDiff(best.heading, cur.heading)) < 28 &&
+        best.dist <= curDist + 8)
+      return accept(best);
+    var decisivelyBetter = best.dist <= curDist - 10 &&
+                           best.score <= curCand.score - 12;
+    /* giro real en un cruce: el rumbo ya apunta a la calle que
+       cruza y dejó de apuntar a la actual */
+    var turning = speed > 1.6 && best.hDiff < 35 && curCand.hDiff > 45 &&
+                  best.dist <= 28;
+    /* giro claro en el cruce (rumbo ya en la calle nueva, lejos de
+       la actual): cambio inmediato, el carro dobla con la calle en
+       vez de seguir derecho por la que dejó */
+    var clearTurn = speed > 2.5 && best.hDiff < 25 &&
+                    curCand.hDiff > 60 && best.dist <= 18 &&
+                    curDist >= best.dist + 8;
+    if (clearTurn && best.dist <= engage){
+      return accept(best);
+    } else if (decisivelyBetter && best.dist <= engage){
+      if (sustained(best, turning ? 700 : 2600)) return accept(best);
+    } else {
+      carMatch.candKey = null;
+      carMatch.candSince = 0;
+    }
+    return stayOn(curCand); /* se queda en su vía, recto */
+  }
+  /* el GPS se alejó de la vía actual más allá del ruido perdonable */
+  if (best && String(best.wayId) !== String(cur.wayId) &&
+      best.dist <= engage && best.dist < curDist - 12){
+    /* cambio solo si se sostiene: un brinco no basta */
+    if (curDist > 110 || sustained(best, curDist > stay + 25 ? 900 : 2000))
+      return accept(best);
+    return cur; /* mientras tanto, sigue en su vía */
+  }
+  /* fuera de vía de verdad (parqueo, campo): tras sostenerse lejos
+     de toda calle se suelta y se muestra la posición real */
+  if (!carMatch.offSince) carMatch.offSince = now;
+  if (curDist > 115 || now - carMatch.offSince >= 3000){
+    carMatch.snap = null;
+    carMatch.candKey = null;
+    carMatch.candSince = 0;
+    carMatch.offSince = 0;
+    return null;
+  }
+  return cur;
+}
 function projectOnSnapWay(lat, lng, snap){
   if (!snap || !snap.way || !snap.way.geometry) return null;
+  var cum = null;
+  try{ cum = wayCum(snap.way); }catch(e){}
   var best = null;
   for (var i = 0; i < snap.way.geometry.length - 1; i++){
     var pt = snapSegmentPoint(lat, lng, snap.way.geometry[i],
                               snap.way.geometry[i + 1], snap.offset,
                               snap.side || (snap.sideSign < 0 ? "right" : "left"));
-    if (pt && (!best || pt.dist < best.dist)) best = pt;
+    if (pt && (!best || pt.dist < best.dist)){
+      pt.seg = i;
+      if (cum) pt.cum = cum[i] + pt.t * (cum[i + 1] - cum[i]);
+      best = pt;
+    }
   }
   return best;
 }
 function ownDisplayPoint(lat, lng){
   var raw = (lat != null && lng != null) ? {lat:lat, lng:lng} : userLoc;
-  if (!raw || presenceMode === "car" || !currentSnap ||
-      currentSnap.mode !== presenceMode) return raw;
+  if (!raw || !currentSnap || currentSnap.mode !== presenceMode) return raw;
+  if (presenceMode === "car"){
+    /* en navegación pegado a la ruta, la ruta manda (ya va sobre la
+       calle); fuera de ella, el punto se proyecta sobre la vía que
+       el matcher recuerda: el carro avanza recto por su calle entre
+       lecturas del GPS, sin desviarse al campo */
+    if (typeof nav !== "undefined" && nav && nav.active && nav.snapped)
+      return raw;
+    var proj = projectOnSnapWay(raw.lat, raw.lng, currentSnap);
+    if (proj && proj.dist <= 85) return {lat:proj.lat, lng:proj.lng};
+    return raw;
+  }
   if (haversine(raw.lat, raw.lng, currentSnap.sourceLat, currentSnap.sourceLng) > 90)
     return raw;
   return {lat:currentSnap.lat, lng:currentSnap.lng};
@@ -7980,76 +9419,173 @@ function applySnapToMarkers(){
     nav.arrowMarker.setLngLat([p.lng, p.lat]);
   else if (userMarker) userMarker.setLngLat([p.lng, p.lat]);
 }
+/* calles guardadas en el dispositivo: sin conexión, la lógica de vía
+   sigue trabajando con la última zona descargada si la hay */
+var snapCacheLoaded = false;
+function loadSnapCache(){
+  if (snapCacheLoaded) return;
+  snapCacheLoaded = true;
+  try{
+    var saved = store("dryve.roadSnapCache");
+    if (saved && saved.length){
+      var now = Date.now();
+      saved.forEach(function(c){
+        if (c && isFinite(c.lat) && isFinite(c.lng) && c.ways &&
+            now - (c.at || 0) < 7 * 24 * 3600000)
+          snapCache.push(c);
+      });
+    }
+  }catch(e){}
+}
+function saveSnapCache(){
+  try{
+    var keepTags = ["highway","oneway","access","motor_vehicle","vehicle",
+      "service","lanes","lanes:forward","lanes:backward","width",
+      "est_width","foot","bicycle","footway","sidewalk","sidewalk:both",
+      "sidewalk:left","sidewalk:right","cycleway","cycleway:both",
+      "cycleway:left","cycleway:right","maxspeed"];
+    var entries = snapCache.slice(-5).map(function(c){
+      return {
+        lat:c.lat, lng:c.lng, at:c.at,
+        ways:(c.ways || []).map(function(w){
+          var tags = {};
+          keepTags.forEach(function(k){
+            if (w.tags && w.tags[k] != null) tags[k] = w.tags[k];
+          });
+          return {
+            id:w.id, tags:tags,
+            geometry:(w.geometry || []).map(function(p){
+              return {lat:Math.round(p.lat * 1e6) / 1e6,
+                      lon:Math.round(p.lon * 1e6) / 1e6};
+            })
+          };
+        })
+      };
+    });
+    while (entries.length > 1 &&
+           JSON.stringify(entries).length > 850000)
+      entries.shift();
+    store("dryve.roadSnapCache", entries);
+  }catch(e){}
+}
+function gatherSnapWays(lat, lng){
+  /* todas las zonas cacheadas cercanas, sin repetir vías: al cruzar
+     de una zona a otra la calle no desaparece bajo el carro */
+  var seen = {}, ways = [];
+  snapCache.forEach(function(c){
+    if (haversine(lat, lng, c.lat, c.lng) > 520) return;
+    (c.ways || []).forEach(function(w){
+      var key = String(w.id);
+      if (seen[key]) return;
+      seen[key] = true;
+      ways.push(w);
+    });
+  });
+  return ways;
+}
 function fetchSnapWays(center, mode){
   var now = Date.now();
   if (snapInFlight || now < snapRetryAfter || now - snapLastFetchAt < 6000)
     return;
+  if (typeof navigator !== "undefined" && navigator.onLine === false)
+    return; /* sin conexión: se trabaja con las calles guardadas */
   snapInFlight = true;
   snapLastFetchAt = now;
-  var query = "[out:json][timeout:15];way(around:130," +
+  var radius = mode === "car" ? 320 : 150;
+  var query = "[out:json][timeout:15];way(around:" + radius + "," +
     center.lat + "," + center.lng + ")[highway];out geom;";
   overpassFetch(query).then(function(data){
     var ways = ((data && data.elements) || []).filter(function(el){
       return el && el.tags && el.tags.highway &&
              el.geometry && el.geometry.length >= 2;
     });
+    snapCache = snapCache.filter(function(c){
+      return haversine(center.lat, center.lng, c.lat, c.lng) > 60;
+    });
     snapCache.push({lat:center.lat, lng:center.lng, ways:ways, at:Date.now()});
-    if (snapCache.length > 12) snapCache = snapCache.slice(-12);
+    if (snapCache.length > 14) snapCache = snapCache.slice(-14);
     snapInFlight = false;
-    if (userLoc && presenceMode === mode){
+    saveSnapCache();
+    if (userLoc){
       updatePresenceSnap();
       applySnapToMarkers();
       if (typeof publishPresence === "function") publishPresence();
     }
   }).catch(function(){
     snapInFlight = false;
-    snapRetryAfter = Date.now() + 45000;
+    snapRetryAfter = Date.now() + 30000;
   });
 }
 function updatePresenceSnap(){
-  if (presenceMode === "car"){ currentSnap = null; return null; }
   if (!userLoc) return currentSnap;
+  loadSnapCache();
   var now = Date.now();
-  snapCache = snapCache.filter(function(c){ return now - c.at < 600000; });
+  /* las calles no se mueven: la caché vale días para pegarse a la
+     vía (también offline); lo fresco solo decide cuándo re-consultar */
+  snapCache = snapCache.filter(function(c){
+    return now - (c.at || 0) < 7 * 24 * 3600000;
+  });
   var nearest = null, nearestDist = Infinity;
   snapCache.forEach(function(c){
     var d = haversine(userLoc.lat, userLoc.lng, c.lat, c.lng);
     if (d < nearestDist){ nearestDist = d; nearest = c; }
   });
-  var candidate = (nearest && nearestDist <= 190)
-    ? computeSnap(userLoc.lat, userLoc.lng, nearest.ways, presenceMode)
-    : null;
-  if (candidate){
-    currentSnap = candidate;
-  } else if (currentSnap && currentSnap.mode === presenceMode){
-    var proj = projectOnSnapWay(userLoc.lat, userLoc.lng, currentSnap);
-    if (proj && proj.dist <= 55){
-      currentSnap = Object.assign({}, currentSnap, {
-        lat:proj.lat, lng:proj.lng, dist:proj.dist,
-        sourceLat:userLoc.lat, sourceLng:userLoc.lng
-      });
-    } else currentSnap = null;
+  var ways = gatherSnapWays(userLoc.lat, userLoc.lng);
+  if (presenceMode === "car"){
+    currentSnap = updateCarSnap(userLoc.lat, userLoc.lng, ways);
   } else {
-    currentSnap = null;
+    carMatch.snap = null;
+    carMatch.candKey = null;
+    carMatch.candSince = 0;
+    carMatch.offSince = 0;
+    var candidate = ways.length
+      ? computeSnap(userLoc.lat, userLoc.lng, ways, presenceMode)
+      : null;
+    if (candidate){
+      currentSnap = candidate;
+    } else if (currentSnap && currentSnap.mode === presenceMode){
+      var proj = projectOnSnapWay(userLoc.lat, userLoc.lng, currentSnap);
+      if (proj && proj.dist <= 55){
+        currentSnap = Object.assign({}, currentSnap, {
+          lat:proj.lat, lng:proj.lng, dist:proj.dist,
+          sourceLat:userLoc.lat, sourceLng:userLoc.lng
+        });
+      } else currentSnap = null;
+    } else {
+      currentSnap = null;
+    }
   }
-  if (!nearest || nearestDist > 70)
+  var trigger = presenceMode === "car" ? 130 : 75;
+  if (!nearest || nearestDist > trigger ||
+      (now - (nearest.at || 0) > 720000 && nearestDist > 40))
     fetchSnapWays({lat:userLoc.lat, lng:userLoc.lng}, presenceMode);
   return currentSnap;
 }
 function publishedPresencePoint(){
   if (!userLoc) return null;
   updatePresenceSnap();
-  if (presenceMode === "car" || !currentSnap ||
-      currentSnap.mode !== presenceMode)
+  if (!currentSnap || currentSnap.mode !== presenceMode)
     return round150(userLoc.lat, userLoc.lng);
   /* primero se redondea a la cuadrícula de ~150 m y luego ese punto
-     ya redondeado se proyecta sobre la misma acera/ciclovía: se ve
-     en su sitio sin publicar la ubicación exacta */
+     ya redondeado se proyecta sobre la misma vía/acera/ciclovía: se
+     ve en su calle sin publicar la ubicación exacta */
   var rounded = round150(currentSnap.lat, currentSnap.lng);
   var proj = projectOnSnapWay(rounded.lat, rounded.lng, currentSnap);
-  return proj ? {lat:proj.lat, lng:proj.lng} : rounded;
+  return (proj && proj.dist <= 140) ? {lat:proj.lat, lng:proj.lng} : rounded;
 }
 function renderCategoryResults(cat, places, center){
+  /* capa de la comunidad: correcciones aceptadas por el bot y
+     lugares faltantes aceptados de esta categoría cerca */
+  if (typeof applyCorrectionsToPlaces === "function")
+    places = applyCorrectionsToPlaces(places);
+  if (typeof communityPlaces !== "undefined" && communityPlaces.length){
+    var commRadius = Math.max(radiusForZoom(map ? map.getZoom() : 14), 2500);
+    communityPlaces.forEach(function(p){
+      if ((p._verified || p._localOnly) && p.cat === cat.id &&
+          haversine(center.lat, center.lng, p.lat, p.lng) <= commRadius)
+        places.push(p);
+    });
+  }
   var seen = {};
   places = places.filter(function(p){
     if (!p || p.lat == null || p.lng == null) return false;
@@ -8402,38 +9938,72 @@ function gpsFrame(nowMs){
   var target = snapLatLng(gps.vel.x * eff, gps.vel.y * eff,
                           gps.filt.lat, gps.filt.lng);
   var headingTarget = gps.heading;
+  var headingFromRoad = false;
+  var routeSnapped = false;
   if (navOn && routeState && nav.geom && presenceMode === "car"){
     var proj = projectOnCoords(nav.geom.coords, nav.geom.cum,
       target.lat, target.lng,
       Math.max(0, nav.progress - 90), nav.progress + 340);
     if (proj){
-      var engage = nav.snapped ? 42 : 26;
+      /* pegarse a la calle de la ruta aunque el GPS caiga en el campo
+         de al lado: en marcha y con rumbo coherente se perdona más
+         distancia; una vez pegado, se suelta solo alejándose de
+         verdad (histéresis, sin parpadeo) */
+      var rb0 = routeBearingAt(nav.geom, proj.cum);
+      var headingOk = gps.heading == null || rb0 == null ||
+        Math.abs(angleDiff(rb0, gps.heading)) < 68;
+      var engage = nav.snapped ? 55
+        : ((gps.speed || 0) > 4 && headingOk ? 44 : 30);
       if (proj.dist <= engage){
+        routeSnapped = true;
         nav.snapped = true;
         nav.projPoint = proj;
-        var w = proj.dist <= 11 ? 1
-          : Math.max(0.45, 1 - (proj.dist - 11) / 38);
-        target = {
-          lat: target.lat + (proj.lat - target.lat) * w,
-          lng: target.lng + (proj.lng - target.lng) * w
-        };
-        if (gps.speed != null && gps.speed > 1.4){
-          var rb = routeBearingAt(nav.geom, proj.cum);
-          if (rb != null &&
-              (gps.heading == null ||
-               Math.abs(angleDiff(rb, gps.heading)) < 68))
-            headingTarget = rb; /* derecho con la calle */
+        /* sobre la vía del todo: el suavizado de gps.disp ya evita
+           el salto, no hace falta dejarlo a medio campo */
+        target = {lat: proj.lat, lng: proj.lng};
+        if (rb0 != null && headingOk &&
+            (gps.speed != null && gps.speed > 1.4)){
+          headingTarget = rb0; /* derecho con la calle */
+          headingFromRoad = true;
         }
       } else {
         nav.snapped = false;
       }
     }
-  } else if (presenceMode !== "car"){
+  }
+  if (!routeSnapped && presenceMode === "car"){
+    /* sin ruta (o fuera de ella mientras recalcula): lógica de vía
+       siempre activa. El matcher recuerda la calle; el objetivo se
+       proyecta sobre ella y avanza recto por la vía entre lecturas,
+       con el rumbo de la calle misma. */
+    if (Date.now() - gps.lastSnapAt > 450){
+      gps.lastSnapAt = Date.now();
+      updatePresenceSnap();
+    }
+    if (currentSnap && currentSnap.mode === "car"){
+      var roadProj = projectOnSnapWay(target.lat, target.lng, currentSnap);
+      if (roadProj && roadProj.dist <= 85){
+        target = {lat: roadProj.lat, lng: roadProj.lng};
+        if (currentSnap.heading != null){
+          headingTarget = currentSnap.heading;
+          headingFromRoad = true;
+        }
+      }
+    }
+  } else if (!routeSnapped && presenceMode !== "car"){
     if (Date.now() - gps.lastSnapAt > 500){
       gps.lastSnapAt = Date.now();
       updatePresenceSnap();
     }
     target = ownDisplayPoint(target.lat, target.lng);
+  } else if (routeSnapped){
+    /* mantener el matcher de vía al día en segundo plano: al salir
+       de la navegación o salirse de ella, el carro ya sabe en qué
+       calle va y no aparece en el campo */
+    if (Date.now() - gps.lastSnapAt > 900){
+      gps.lastSnapAt = Date.now();
+      updatePresenceSnap();
+    }
   }
   if (!gps.disp) gps.disp = {lat: target.lat, lng: target.lng};
   var gap = haversine(gps.disp.lat, gps.disp.lng, target.lat, target.lng);
@@ -8448,8 +10018,12 @@ function gpsFrame(nowMs){
     };
   }
   if (headingTarget != null &&
-      (gps.speed == null || gps.speed > 1.1 || gps.dispHeading == null)){
-    var aH = 1 - Math.exp(-dtF / 0.38);
+      (gps.speed == null || gps.speed > 1.1 || gps.dispHeading == null ||
+       (headingFromRoad && gps.dispHeading != null &&
+        Math.abs(angleDiff(headingTarget, gps.dispHeading)) < 55))){
+    /* rumbo de la vía: en marcha sigue la calle; detenido se alinea
+       suave con ella, sin dar la vuelta de golpe */
+    var aH = 1 - Math.exp(-dtF / ((gps.speed || 0) > 1.1 ? 0.38 : 0.9));
     gps.dispHeading = gps.dispHeading == null ? headingTarget
       : angleLerp(gps.dispHeading, headingTarget, aH);
     userHeading = gps.dispHeading;
@@ -8851,8 +10425,9 @@ function locate(fly){
       maybeFetchSpeedLimit();
       updateSpeedUI();
       if ((first || wasNull) && fly && map){
+        var flyPt = ownDisplayPoint(gps.filt.lat, gps.filt.lng);
         map.flyTo({
-          center:[gps.filt.lng, gps.filt.lat],
+          center:[flyPt.lng, flyPt.lat],
           zoom: Math.max(map.getZoom(), 15.5), duration: 1100
         });
         toast("Ahí estás");
@@ -8872,7 +10447,8 @@ function locate(fly){
 }
 $("#btn-locate").addEventListener("click", function(){
   if (userLoc && map){
-    map.flyTo({center:[userLoc.lng, userLoc.lat], zoom:Math.max(map.getZoom(),15.5), duration:900});
+    var locPt = ownDisplayPoint(userLoc.lat, userLoc.lng);
+    map.flyTo({center:[locPt.lng, locPt.lat], zoom:Math.max(map.getZoom(),15.5), duration:900});
   }
   locate(true);
 });
@@ -9671,100 +11247,28 @@ $("#nav-side").addEventListener("click", function(e){
   }
 });
 
-/* ================= carrito compañero =================
-   Mascota propia de dryve (verde lima): parpadea, mira alrededor y
-   mueve la boca mientras su burbuja larga cuenta chistes, datos
-   curiosos reales y comentarios de tu ruta. Se calla cerca de los
-   giros para no tapar maniobras. */
-function companionSVG(mode){
-  /* mascota propia de dryve: carrito redondito en el color principal,
-     carita junta y amable (ojos grandes, mejillas, sonrisa chiquita),
-     pin de dryve en la antena y ruta punteada en la pancita */
-  var ink = "#24400a";
-  var face = function(cx, cy, dx, r, mouthY, mw, cheekDx){
-    return '<path d="M' + (cx - dx - r * 0.9) + ' ' + (cy - r * 1.55) +
-      ' Q' + (cx - dx) + ' ' + (cy - r * 1.95) + ' ' + (cx - dx + r * 0.9) + ' ' +
-      (cy - r * 1.55) + '" fill="none" stroke="' + ink +
-      '" stroke-width="2.3" stroke-linecap="round"/>' +
-      '<path d="M' + (cx + dx - r * 0.9) + ' ' + (cy - r * 1.55) +
-      ' Q' + (cx + dx) + ' ' + (cy - r * 1.95) + ' ' + (cx + dx + r * 0.9) + ' ' +
-      (cy - r * 1.55) + '" fill="none" stroke="' + ink +
-      '" stroke-width="2.3" stroke-linecap="round"/>' +
-      '<g class="comp-eyes">' +
-      '<ellipse cx="' + (cx - dx) + '" cy="' + cy + '" rx="' + r + '" ry="' + (r * 1.22) +
-      '" fill="#ffffff" stroke="' + ink + '" stroke-width="2.4"/>' +
-      '<ellipse cx="' + (cx + dx) + '" cy="' + cy + '" rx="' + r + '" ry="' + (r * 1.22) +
-      '" fill="#ffffff" stroke="' + ink + '" stroke-width="2.4"/>' +
-      '<g class="comp-pupils">' +
-      '<circle cx="' + (cx - dx) + '" cy="' + (cy + r * 0.16) + '" r="' + (r * 0.5) + '" fill="#26313d"/>' +
-      '<circle cx="' + (cx + dx) + '" cy="' + (cy + r * 0.16) + '" r="' + (r * 0.5) + '" fill="#26313d"/>' +
-      '<circle cx="' + (cx - dx + r * 0.2) + '" cy="' + (cy - r * 0.08) + '" r="' + (r * 0.19) + '" fill="#ffffff"/>' +
-      '<circle cx="' + (cx + dx + r * 0.2) + '" cy="' + (cy - r * 0.08) + '" r="' + (r * 0.19) + '" fill="#ffffff"/>' +
-      '<circle cx="' + (cx - dx - r * 0.22) + '" cy="' + (cy + r * 0.42) + '" r="' + (r * 0.1) + '" fill="#ffffff"/>' +
-      '<circle cx="' + (cx + dx - r * 0.22) + '" cy="' + (cy + r * 0.42) + '" r="' + (r * 0.1) + '" fill="#ffffff"/>' +
-      '</g></g>' +
-      '<circle cx="' + (cx - cheekDx) + '" cy="' + (mouthY - 1) + '" r="' + (r * 0.52) +
-      '" fill="#ffb3c1" opacity=".85"/>' +
-      '<circle cx="' + (cx + cheekDx) + '" cy="' + (mouthY - 1) + '" r="' + (r * 0.52) +
-      '" fill="#ffb3c1" opacity=".85"/>' +
-      '<g class="comp-mouth"><path d="M' + (cx - mw) + ' ' + mouthY +
-      ' Q' + cx + ' ' + (mouthY + mw * 1.05) + ' ' + (cx + mw) + ' ' + mouthY +
-      ' Q' + cx + ' ' + (mouthY + mw * 0.34) + ' ' + (cx - mw) + ' ' + mouthY +
-      ' Z" fill="#9a4a2f" stroke="' + ink + '" stroke-width="2.1" stroke-linejoin="round"/>' +
-      '<ellipse cx="' + cx + '" cy="' + (mouthY + mw * 0.52) + '" rx="' + (mw * 0.42) +
-      '" ry="' + (mw * 0.24) + '" fill="#ff9eb5"/></g>';
-  };
-  if (mode === "walk"){
-    return '<svg viewBox="0 0 120 110" aria-hidden="true">' +
-      '<g class="comp-leg comp-leg-l"><path d="M54 78v20" stroke="#2b3a4a" stroke-width="9" stroke-linecap="round"/>' +
-      '<path d="M54 100h13" stroke="var(--accent)" stroke-width="8" stroke-linecap="round"/></g>' +
-      '<g class="comp-leg comp-leg-r"><path d="M68 78v20" stroke="#2b3a4a" stroke-width="9" stroke-linecap="round"/>' +
-      '<path d="M68 100h13" stroke="var(--accent)" stroke-width="8" stroke-linecap="round"/></g>' +
-      '<g class="comp-arm comp-arm-l"><path d="M45 56L32 72" stroke="#9b5de5" stroke-width="9" stroke-linecap="round"/></g>' +
-      '<g class="comp-arm comp-arm-r"><path d="M77 56l13 16" stroke="#9b5de5" stroke-width="9" stroke-linecap="round"/></g>' +
-      '<rect x="42" y="46" width="38" height="38" rx="17" fill="#9b5de5" stroke="' + ink + '" stroke-width="3.4"/>' +
-      '<path d="M50 74q6-7 12-2t12-3" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0.1 6.5"/>' +
-      '<circle cx="61" cy="28" r="21" fill="#ffe0bd" stroke="' + ink + '" stroke-width="3.4"/>' +
-      '<path d="M40 25a21 21 0 0 1 42 0l5 1a4 4 0 0 1-1 8H43a21 21 0 0 1-3-9Z" fill="var(--accent)" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>' +
-      face(61, 33, 7, 5.2, 42, 5.4, 14) +
-      '</svg>';
-  }
-  if (mode === "bike"){
-    var wheel = function(cx){
-      return '<g class="comp-wheel"><circle cx="' + cx + '" cy="80" r="16" fill="none" stroke="#26313d" stroke-width="5"/>' +
-        '<path d="M' + cx + ' 66v28M' + (cx - 14) + ' 80h28M' + (cx - 10) + ' 70l20 20M' +
-        (cx + 10) + ' 70l-20 20" stroke="#9fb0c0" stroke-width="2.6"/></g>' +
-        '<circle cx="' + cx + '" cy="80" r="4" fill="#26313d"/>';
-    };
-    return '<svg viewBox="0 0 120 110" aria-hidden="true">' + wheel(30) + wheel(88) +
-      '<path d="M30 80L52 54h24l12 26M52 54l8 26h28M60 80L47 46M76 54l5-11" fill="none" stroke="#65a30d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<path d="M39 44h16" stroke="#26313d" stroke-width="7" stroke-linecap="round"/>' +
-      '<circle cx="60" cy="80" r="7" fill="none" stroke="#26313d" stroke-width="4"/>' +
-      '<path d="M76 42h40l-5 32H81Z" fill="#f5b921" stroke="' + ink + '" stroke-width="3.4" stroke-linejoin="round"/>' +
-      '<path d="M80 68h32" stroke="#b97e06" stroke-width="2.6" stroke-linecap="round"/>' +
-      face(96, 53, 7, 5.2, 62, 5, 13.5) +
-      '<circle cx="82" cy="38" r="4.5" fill="var(--accent)" stroke="' + ink + '" stroke-width="2.4"/>' +
-      '</svg>';
-  }
-  return '<svg viewBox="0 0 120 110" aria-hidden="true">' +
-    '<path d="M60 24V15" stroke="' + ink + '" stroke-width="3.2" stroke-linecap="round"/>' +
-    '<path d="M60 5c4 0 6.5 2.6 6.5 6C66.5 15.5 60 20 60 20S53.5 15.5 53.5 11C53.5 7.6 56 5 60 5Z" fill="#ff5d73" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>' +
-    '<circle cx="60" cy="11" r="2.3" fill="#ffffff"/>' +
-    '<path d="M16 68Q7 64 8 55" fill="none" stroke="#65a30d" stroke-width="6.5" stroke-linecap="round"/>' +
-    '<path d="M104 68q9-4 8-13" fill="none" stroke="#65a30d" stroke-width="6.5" stroke-linecap="round"/>' +
-    '<circle cx="33" cy="89" r="12.5" fill="#26313d" stroke="' + ink + '" stroke-width="3"/>' +
-    '<circle cx="87" cy="89" r="12.5" fill="#26313d" stroke="' + ink + '" stroke-width="3"/>' +
-    '<circle cx="33" cy="89" r="6" fill="#ffffff"/><circle cx="87" cy="89" r="6" fill="#ffffff"/>' +
-    '<circle cx="33" cy="89" r="2.6" fill="var(--accent)"/><circle cx="87" cy="89" r="2.6" fill="var(--accent)"/>' +
-    '<path d="M20 84c-5 0-8-4-7-11 1-9 7-16 16-21 6-19 17-30 31-30s25 11 31 30c9 5 15 12 16 21 1 7-2 11-7 11Z" fill="var(--accent)" stroke="' + ink + '" stroke-width="3.6" stroke-linejoin="round"/>' +
-    '<path d="M35 47c3-15 12-22 25-22s22 7 25 22c1 5-3 8-8 8H43c-5 0-9-3-8-8Z" fill="#eaf9ff" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>' +
-    face(60, 38, 10, 7.4, 49, 7, 18.5) +
-    '<circle cx="24" cy="65" r="4.6" fill="#fff3b0" stroke="' + ink + '" stroke-width="2.4"/>' +
-    '<circle cx="96" cy="65" r="4.6" fill="#fff3b0" stroke="' + ink + '" stroke-width="2.4"/>' +
-    '<path d="M34 76q13-9 26-2t26-4" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="0.1 7.5"/>' +
-    '<circle cx="34" cy="76" r="3.2" fill="#ffffff"/>' +
-    '<path d="M86 63c3.4 0 5.5 2.2 5.5 5 0 3.8-5.5 7.5-5.5 7.5S80.5 71.8 80.5 68c0-2.8 2.1-5 5.5-5Z" fill="#ff5d73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>' +
-    '<circle cx="86" cy="68" r="1.9" fill="#ffffff"/>' +
+/* ================= compañero: el logo de dryve =================
+   El logo de dryve con ojos y boca simple: parpadea y mueve la
+   boca mientras su burbuja larga cuenta chistes, datos curiosos
+   reales y comentarios de tu ruta. Se calla cerca de los giros
+   para no tapar maniobras. Es el mismo en carro, caminando y
+   en bici. */
+function companionSVG(){
+  /* el logo de dryve tal cual (burbuja lima, anillo blanco y la
+     colita larga y completa hacia abajo a la derecha, como en
+     logoPin), con la ruta chiquita en la frente y una carita
+     simple: dos ojos ovalados y una sonrisa */
+  return '<svg viewBox="0 0 120 116" aria-hidden="true">' +
+    '<path d="M81.6 55.4 C93 66.8 102.6 80.8 107 93.9 C109.8 101.8 105.3 108.8 97.9 107.4 ' +
+      'C85.1 104.9 72.9 95.6 62.4 84.3 L49.3 49.3 Z" fill="#ffffff"/>' +
+    '<circle cx="49.3" cy="49.3" r="40.3" fill="var(--accent)" stroke="#ffffff" stroke-width="7"/>' +
+    '<g transform="translate(36,13) scale(0.55)" style="color:var(--accent-ink)">' +
+      glyphInner("route") + '</g>' +
+    '<g class="comp-eyes">' +
+      '<ellipse cx="36" cy="54" rx="4.6" ry="6.2" fill="var(--accent-ink)"/>' +
+      '<ellipse cx="62" cy="54" rx="4.6" ry="6.2" fill="var(--accent-ink)"/></g>' +
+    '<g class="comp-mouth"><path d="M38 65 Q49 74 60 65" fill="none" ' +
+      'stroke="var(--accent-ink)" stroke-width="4.2" stroke-linecap="round"/></g>' +
     '</svg>';
 }
 
@@ -9932,16 +11436,10 @@ function showCompanionPhrase(force){
   companionSchedule();
 }
 function syncCompanionCar(){
-  var mode = presenceMode === "walk" || presenceMode === "bike" ? presenceMode : "car";
   var btn = $("#companion-car");
-  if (btn.dataset.mode !== mode){
-    btn.dataset.mode = mode;
-    btn.innerHTML = companionSVG(mode);
-    btn.setAttribute("aria-label", mode === "walk"
-      ? "Tu compañera caminando: tócame para un chiste o dato curioso"
-      : mode === "bike"
-        ? "Tu bici compañera: tócame para un chiste o dato curioso"
-        : "Tu carrito compañero: tócame para un chiste o dato curioso");
+  if (btn.dataset.mode !== "logo"){
+    btn.dataset.mode = "logo";
+    btn.innerHTML = companionSVG();
   }
 }
 function syncCompanionToggle(){
@@ -12400,9 +13898,14 @@ function ensureSubscriptions(uid){
   if (subscribedUid === uid) return;
   if (reportsUnsub){ try{ reportsUnsub(); }catch(e){} reportsUnsub = null; }
   if (presenceUnsub){ try{ presenceUnsub(); }catch(e){} presenceUnsub = null; }
+  if (typeof communityUnsub !== "undefined" && communityUnsub){
+    try{ communityUnsub(); }catch(e){} communityUnsub = null;
+  }
   subscribedUid = uid;
   reportsUnsub = subscribeReports();
   presenceUnsub = subscribePresence();
+  if (typeof subscribeCommunityPlaces === "function")
+    communityUnsub = subscribeCommunityPlaces();
   publishPresence();
 }
 function stopAccountListener(){
@@ -12960,7 +14463,7 @@ function hideBirthView(){
   $("#auth-main-view").hidden = false;
 }
 (function bindAuth(){
-  $("#auth-logo-pin").innerHTML = logoPin(30);
+  $("#auth-logo-pin").innerHTML = logoPin(33);
   $("#auth-close").addEventListener("click", closeAuth);
   $("#auth-panel").addEventListener("click", function(e){
     if (e.target === this) closeAuth();
