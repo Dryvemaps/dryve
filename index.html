@@ -5,9 +5,12 @@
 <meta name="google-site-verification" content="MzbfnI-jW62E2FkBaTVTX7oL65pNIeNFfxbiGh48LRs" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<!-- Favicon con el isotipo original de dryve (burbuja lima con la
-     ruta y su colita completa, más pequeña y centrada sobre el
-     fondo crema original #fcf5e2): Google Search lo lee de estos
+<!-- Icono de la app: dryve-isotipo-pequeno.png exacto, escala
+     0.744 sin cambios de composición (burbuja lima con la ruta y
+     su colita completa sobre fondo crema), solo redimensionado a
+     cada tamaño: favicon.ico + PNG 48/192/512, iconos del manifest
+     192/512 any + maskable y apple-touch-icon 180, en assets/ y en
+     la raíz. Google Search lo lee de estos
      enlaces absolutos (favicon.ico + PNG 48/192/512, múltiplos
      de 48) en la raíz publicada de dryvemaps.github.io/dryve/.
      Sin esto Google muestra el globo genérico. Las copias en
@@ -3032,7 +3035,7 @@
           <span class="so-sub">Tablero clásico con aguja</span>
         </button>
       </div>
-      <p class="speedo-note">El velocímetro se ve también sin ruta, en cuanto el GPS te ubica, con el límite de la vía si hay dato. El estilo que elijas se usa igual dentro de la ruta.</p>
+      <p class="speedo-note">El velocímetro se ve también sin ruta, en cuanto el GPS te ubica, con el límite de la vía si hay dato. El estilo que elijas se usa igual dentro de la ruta. Quieto marca 0: el temblor del GPS no cuenta como movimiento.</p>
 
       <div class="menu-h"><span data-wicon="volume" data-bubble="#35a7e8" data-size="32"></span> Voz</div>
       <button class="presence-row" id="voice-toggle" role="switch" aria-checked="true">
@@ -3741,6 +3744,24 @@ var ACCOUNT_SYNC_KEYS = {
   "dryve.themeMode":1, "dryve.sharedTheme":1, "dryve.voice":1,
   "dryve.speedoStyle":1
 };
+/* marca de tiempo del último cambio de ajustes hecho EN ESTE
+   dispositivo (tema de la app, tema del mapa satélite/oscuro/claro,
+   casa/trabajo y demás ajustes). Viaja a la cuenta como
+   settings.updatedAt y manda en la fusión: el ajuste más nuevo gana,
+   así la foto vieja de la nube (la de cuando se creó la cuenta)
+   nunca devuelve un cambio recién hecho, ni siquiera si la subida
+   a Firestore es rechazada por las reglas. Solo cuentan los cambios
+   del usuario ya con la app arrancada: los store() del arranque y
+   los de aplicar datos de la cuenta no mueven la marca. */
+var SETTINGS_STAMP_KEYS = {
+  "dryve.appearance":1, "dryve.color":1, "dryve.mapAppearance":1,
+  "dryve.view3d":1, "dryve.presence":1, "dryve.transport":1,
+  "dryve.home":1, "dryve.work":1, "dryve.companion":1,
+  "dryve.themeMode":1, "dryve.sharedTheme":1, "dryve.voice":1,
+  "dryve.speedoStyle":1
+};
+var settingsStampAt = 0;
+var settingsStampReady = false;
 function store(key, val){
   try{
     if (val === undefined){
@@ -3749,9 +3770,18 @@ function store(key, val){
     }
     localStorage.setItem(key, JSON.stringify(val));
   }catch(e){ return null; }
+  if (SETTINGS_STAMP_KEYS[key] && settingsStampReady &&
+      !(typeof accountApplying !== "undefined" && accountApplying)){
+    settingsStampAt = Date.now();
+    try{
+      localStorage.setItem("dryve.settingsUpdatedAt",
+                           JSON.stringify(settingsStampAt));
+    }catch(e){}
+  }
   if (ACCOUNT_SYNC_KEYS[key] && typeof scheduleAccountSync === "function")
     scheduleAccountSync();
 }
+settingsStampAt = Number(store("dryve.settingsUpdatedAt")) || 0;
 function catById(id){
   for (var i=0;i<CATS.length;i++) if (CATS[i].id===id) return CATS[i];
   return null;
@@ -10865,6 +10895,14 @@ function toggleCategory(cat, btn){
    - entre lecturas el carro avanza solo (dead reckoning) con su
      velocidad y rumbo, y si la señal se pierde se va deteniendo
      suave en vez de seguir de largo o quedarse pegado.
+   - QUIETO de verdad, como Waze: el GPS temblando en el sitio
+     marca 2-5 km/h de mentira (jitter de posición y de Doppler),
+     así que hay zona muerta e histéresis: bajo ~4 km/h en carro
+     la velocidad se apaga a 0, el estado «quieto» se engancha con
+     la evidencia sostenida (un pico suelto no lo rompe ni lo
+     crea), y solo se sale de él con movimiento sostenido o
+     saliendo de verdad del sitio. Quieto: velocímetro en 0,
+     posición anclada y dead reckoning apagado, sin arrastre.
    - en navegación, cerca de la ruta, el carro se pega suave a la
      calle de la ruta y su rumbo sale de la calle misma: recto si la
      calle va recta, sin inventar giros. Lejos de la ruta no se pega
@@ -10882,6 +10920,9 @@ var gps = {
   limitKmh: null, limitAt: 0, limitPos: null,
   limitFetchAt: 0, limitFetchPos: null, limitInFlight: false,
   overSince: 0, overWarnedAt: 0, lastSnapAt: 0,
+  still: true,             // estado quieto (histéresis anti-jitter)
+  stillAnchor: null,       // sitio donde se quedó quieto {lat,lng}
+  stillScore: 0, moveCount: 0, leftScore: 0, lowAnchor: null, rawHist: [],
   stillSince: 0, parked: false,
   parkPlace: null, parkInLot: false, parkEdge: false, parkCheckPos: null,
   parkCheckAt: 0, parkInFlight: false, parkRetryAt: 0
@@ -10895,6 +10936,30 @@ function gpsModeMaxSpeed(){
   if (mode === "bicycling" || presenceMode === "bike") return 22;
   return 46; /* 165 km/h: techo anti-teletransporte en carro */
 }
+/* zona muerta del velocímetro según cómo vas: en carro, bajo
+   ~4 km/h (enter) la velocidad cuenta como 0 y solo se sale del
+   estado quieto pasando ~7 km/h (exit) sostenido; caminando y en
+   bici los umbrales bajan para no borrar el movimiento real.
+   Con mala precisión el jitter es más grande y la zona crece. */
+function gpsStillThresholds(acc, spdAcc){
+  var mode = (typeof nav !== "undefined" && nav && nav.active && routeState)
+    ? routeState.mode : null;
+  var enter, exit, padScale;
+  if (mode === "walking" || presenceMode === "walk"){
+    enter = 0.35; exit = 0.75; padScale = 0.25;
+  } else if (mode === "bicycling" || presenceMode === "bike"){
+    enter = 0.7; exit = 1.25; padScale = 0.5;
+  } else {
+    enter = 1.05; exit = 1.9; padScale = 1;
+  }
+  if (acc > 22){
+    var pad = Math.min(0.65, (acc - 22) * 0.018) * padScale;
+    enter += pad; exit += pad;
+  }
+  if (spdAcc != null && isFinite(spdAcc) && spdAcc > enter)
+    enter = Math.min(exit - 0.15, Math.max(enter, spdAcc * 1.1));
+  return {enter: enter, exit: exit};
+}
 function gpsIngest(pos){
   if (!pos || !pos.coords) return null;
   var lat = pos.coords.latitude, lng = pos.coords.longitude;
@@ -10907,6 +10972,9 @@ function gpsIngest(pos){
   /* velocidad Doppler del dispositivo: fuente principal */
   var spd = (pos.coords.speed != null && isFinite(pos.coords.speed) &&
              pos.coords.speed >= 0) ? pos.coords.speed : null;
+  var spdAcc = (pos.coords.speedAccuracy != null &&
+                isFinite(pos.coords.speedAccuracy))
+    ? pos.coords.speedAccuracy : null;
   var hdg = (pos.coords.heading != null && isFinite(pos.coords.heading))
     ? ((pos.coords.heading % 360) + 360) % 360 : null;
   gps.reacquired = false;
@@ -10914,8 +10982,16 @@ function gpsIngest(pos){
     gps.filt = {lat: lat, lng: lng};
     gps.disp = {lat: lat, lng: lng};
     gps.vel = {x: 0, y: 0};
-    gps.speed = spd;
-    if (hdg != null && (spd == null || spd > 1.5)){
+    /* nace quieto salvo que el Doppler ya pruebe movimiento claro:
+       abrir la app estacionado marca 0, no el jitter del GPS */
+    var th0 = gpsStillThresholds(acc, spdAcc);
+    gps.still = !(spd != null && spd >= th0.exit);
+    gps.stillAnchor = gps.still ? {lat: lat, lng: lng} : null;
+    gps.stillScore = gps.still ? 2 : 0;
+    gps.moveCount = 0; gps.leftScore = 0; gps.lowAnchor = null;
+    gps.rawHist = [{lat: lat, lng: lng, t: t}];
+    gps.speed = gps.still ? 0 : spd;
+    if (hdg != null && spd != null && spd > 1.5){
       gps.heading = hdg; gps.dispHeading = hdg; userHeading = hdg;
     }
     gps.lastT = t; gps.lastRaw = {lat: lat, lng: lng}; gps.lastAcc = acc;
@@ -10938,7 +11014,13 @@ function gpsIngest(pos){
         /* confirmada: señal recuperada de verdad, no ruido */
         gps.filt = {lat: lat, lng: lng};
         gps.vel = {x: 0, y: 0};
-        gps.speed = spd;
+        var thR = gpsStillThresholds(acc, spdAcc);
+        gps.still = !(spd != null && spd >= thR.exit);
+        gps.stillAnchor = gps.still ? {lat: lat, lng: lng} : null;
+        gps.stillScore = gps.still ? 2 : 0;
+        gps.moveCount = 0; gps.leftScore = 0; gps.lowAnchor = null;
+        gps.rawHist = [{lat: lat, lng: lng, t: t}];
+        gps.speed = gps.still ? 0 : spd;
         if (hdg != null && spd != null && spd > 1.5){
           gps.heading = hdg; userHeading = hdg;
         }
@@ -10954,6 +11036,132 @@ function gpsIngest(pos){
     return null; /* imposible: se descarta y el carro sigue suave */
   }
   gps.candidate = null;
+  /* ---- ¿quieto o en marcha? (zona muerta + histéresis) ----
+     Sin Doppler, la velocidad sale del desplazamiento NETO en una
+     ventana de ~5 s, no de lectura a lectura: el jitter va y
+     viene y su neto es ~0, mientras que moverse de verdad suma. */
+  var rawVel0 = Math.min(maxV, distRaw / Math.max(dt, 0.25));
+  if (dt > 4) gps.rawHist = [];
+  gps.rawHist.push({lat: lat, lng: lng, t: t});
+  while (gps.rawHist.length && t - gps.rawHist[0].t > 5000)
+    gps.rawHist.shift();
+  var dispVel = null;
+  if (gps.rawHist.length > 2){
+    var h0 = gps.rawHist[0], hSpan = (t - h0.t) / 1000;
+    if (hSpan >= 2.2){
+      /* pendiente de regresión posición/tiempo en la ventana: el
+         jitter independiente se cancela y moverse suma; y se
+         castiga por eficiencia de trayectoria (neto/recorrido):
+         temblando en el sitio el neto es casi 0 aunque cada salto
+         sea grande, en marcha el neto casi iguala al recorrido */
+      var hn = gps.rawHist.length, mt = 0, mx = 0, my = 0, hpts = [];
+      for (var hi = 0; hi < hn; hi++){
+        var hp = snapXY(gps.rawHist[hi].lat, gps.rawHist[hi].lng,
+                        h0.lat, h0.lng);
+        var ht = (gps.rawHist[hi].t - t) / 1000;
+        hpts.push({x: hp.x, y: hp.y, t: ht});
+        mt += ht; mx += hp.x; my += hp.y;
+      }
+      mt /= hn; mx /= hn; my /= hn;
+      var sTT = 0, sTX = 0, sTY = 0;
+      for (var hj = 0; hj < hn; hj++){
+        var hdt = hpts[hj].t - mt;
+        sTT += hdt * hdt;
+        sTX += hdt * (hpts[hj].x - mx);
+        sTY += hdt * (hpts[hj].y - my);
+      }
+      if (sTT > 0.5){
+        var slope = Math.sqrt(Math.pow(sTX / sTT, 2) +
+                              Math.pow(sTY / sTT, 2));
+        var pathLen = 0;
+        for (var hk = 1; hk < hn; hk++)
+          pathLen += haversine(gps.rawHist[hk - 1].lat,
+            gps.rawHist[hk - 1].lng,
+            gps.rawHist[hk].lat, gps.rawHist[hk].lng);
+        var netLen = haversine(h0.lat, h0.lng, lat, lng);
+        var effPath = pathLen > 0 ? netLen / pathLen : 0;
+        dispVel = Math.min(maxV,
+          slope * Math.min(1, effPath * 1.7));
+      }
+    }
+  }
+  var th = gpsStillThresholds(acc, spdAcc);
+  var speedTrusted = spd != null || dispVel != null;
+  var speedMeas = spd != null ? Math.min(maxV, spd)
+    : dispVel != null ? dispVel
+    : Math.min(rawVel0, th.exit); /* sin dato fiable: nada de picos */
+  if (gps.still){
+    /* salir de quieto exige movimiento sostenido de verdad: un
+       pico de jitter suelto no despierta el velocímetro */
+    if (speedTrusted && speedMeas > th.exit) gps.moveCount++;
+    else if (speedMeas < th.enter) gps.moveCount = 0;
+    var stillDisp = gps.stillAnchor
+      ? haversine(gps.stillAnchor.lat, gps.stillAnchor.lng, lat, lng) : 0;
+    /* salir del sitio también debe sostenerse: un salto de jitter
+       más allá del radio y de vuelta no despierta nada */
+    if (speedTrusted &&
+        stillDisp > Math.max(10, Math.min(24, acc * 0.8)) &&
+        speedMeas > th.enter * 0.8)
+      gps.leftScore += dt;
+    else
+      gps.leftScore = 0;
+    var fastOut = spd != null && speedMeas > th.exit + 0.7 && acc <= 20;
+    if (fastOut || gps.leftScore >= 1.2 ||
+        (gps.moveCount >= 2 &&
+         (stillDisp > 6 || speedMeas > th.exit + 0.6 ||
+          gps.moveCount >= 3))){
+      gps.still = false; gps.stillAnchor = null;
+      gps.moveCount = 0; gps.leftScore = 0;
+      gps.stillScore = 0; gps.lowAnchor = null;
+      /* despierta ya con la velocidad medida, sin rampa lenta */
+      gps.speed = Math.max(gps.speed || 0, speedMeas * 0.85);
+    }
+  } else {
+    /* entrar en quieto: evidencia baja sostenida; un pico entre
+       enter y exit solo filtra un poco, y un pico alto sin salir
+       del sitio (jitter) tampoco borra lo acumulado */
+    if (speedMeas < th.enter){
+      if (!gps.lowAnchor) gps.lowAnchor = {lat: lat, lng: lng};
+      gps.stillScore += dt;
+    } else if (speedMeas < th.exit){
+      gps.stillScore = Math.max(0, gps.stillScore - dt * 0.5);
+    } else {
+      var lowDisp = gps.lowAnchor
+        ? haversine(gps.lowAnchor.lat, gps.lowAnchor.lng, lat, lng) : 999;
+      if (lowDisp > Math.max(12, acc)){
+        gps.stillScore = 0; gps.lowAnchor = null;
+      } else {
+        gps.stillScore = Math.max(0, gps.stillScore - dt);
+      }
+    }
+    if (gps.stillScore >= 1.6){
+      gps.still = true;
+      /* ancla en el centroide de las últimas lecturas: ni el punto
+         crudo temblando ni la filtrada que viene rezagada al frenar */
+      var cLat = 0, cLng = 0, cN = 0;
+      for (var ci = 0; ci < gps.rawHist.length; ci++){
+        if (t - gps.rawHist[ci].t <= 2500){
+          cLat += gps.rawHist[ci].lat;
+          cLng += gps.rawHist[ci].lng; cN++;
+        }
+      }
+      gps.stillAnchor = cN
+        ? {lat: cLat / cN, lng: cLng / cN}
+        : {lat: gps.filt.lat, lng: gps.filt.lng};
+      gps.moveCount = 0; gps.leftScore = 0;
+    }
+  }
+  if (gps.still){
+    /* quieto: 0 clavado, posición anclada y sin dead reckoning;
+       las lecturas solo actualizan el reloj y el último crudo */
+    gps.speed = 0; gps.vel.x = 0; gps.vel.y = 0;
+    if (gps.stillAnchor)
+      gps.filt = {lat: gps.stillAnchor.lat, lng: gps.stillAnchor.lng};
+    gps.lastT = t; gps.lastRaw = {lat: lat, lng: lng}; gps.lastAcc = acc;
+    userLoc = {lat: gps.filt.lat, lng: gps.filt.lng};
+    gpsStartLoop();
+    return gps;
+  }
   var prevFilt = gps.filt;
   /* predicción con velocidad+rumbo; si hubo hueco de señal, la
      velocidad vieja se apaga en vez de empujar de más */
@@ -10968,9 +11176,9 @@ function gpsIngest(pos){
      lectura cruda corrige menos y el carro no baila de carril */
   if (spd != null && hdg != null && spd > 2) k *= 0.6;
   if (dt > 3) k = Math.max(k, 0.72);
-  var rawVel = Math.min(maxV, distRaw / Math.max(dt, 0.25));
-  var speedMeas = spd != null ? Math.min(maxV, spd) : rawVel;
-  if (speedMeas < 0.7 && distRaw < acc + 6) k *= 0.35; /* parado: no bailar */
+  var rawVel = rawVel0;
+  if (speedMeas < th.enter && distRaw < acc + 10)
+    k *= 0.2; /* casi parado: la lectura cruda apenas corrige */
   var corrX = innov.x * k, corrY = innov.y * k;
   var corrLen = Math.sqrt(corrX * corrX + corrY * corrY);
   var corrMax = Math.max(14, (gps.speed || speedMeas) * dt * 1.6 + 14);
@@ -10979,12 +11187,15 @@ function gpsIngest(pos){
   }
   var filt = snapLatLng(corrX, corrY, pred.lat, pred.lng);
   gps.filt = filt;
-  /* velocidad suavizada con constante de tiempo, no por lectura */
-  var aS = 1 - Math.exp(-dt / 0.9);
-  gps.speed = gps.speed == null ? speedMeas
-    : gps.speed + (speedMeas - gps.speed) * aS;
-  if (speedMeas < 0.45 && rawVel < 0.9) gps.speed *= Math.exp(-dt / 0.7);
-  if (gps.speed < 0.25) gps.speed = 0;
+  /* velocidad suavizada con constante de tiempo, no por lectura;
+     dentro de la zona muerta la medida cuenta como 0 y se apaga
+     rápido, como Waze al detenerte (nada de quedarse en 3-5 km/h
+     de mentira con el carro quieto) */
+  var effMeas = speedMeas < th.enter ? 0 : speedMeas;
+  var aS = 1 - Math.exp(-dt / (effMeas === 0 ? 0.45 : 0.9));
+  gps.speed = gps.speed == null ? effMeas
+    : gps.speed + (effMeas - gps.speed) * aS;
+  if (gps.speed < 0.3) gps.speed = 0;
   /* vector velocidad para el dead reckoning */
   var move = snapXY(filt.lat, filt.lng, prevFilt.lat, prevFilt.lng);
   var mvx = move.x / dt, mvy = move.y / dt;
@@ -11065,9 +11276,11 @@ function gpsFrame(nowMs){
   gpsLastFrame = nowMs;
   /* dead reckoning: avanza con velocidad+rumbo entre lecturas y se
      va apagando solo si la señal tarda (no se para de golpe ni se
-     va de largo) */
+     va de largo). Quieto se apaga del todo: el carro no se
+     arrastra solo por el jitter del GPS. */
   var age = Math.max(0, (Date.now() - gps.lastT) / 1000);
-  var eff = 1.9 * (1 - Math.exp(-age / 1.9));
+  if (gps.still){ gps.vel.x = 0; gps.vel.y = 0; }
+  var eff = gps.still ? 0 : 1.9 * (1 - Math.exp(-age / 1.9));
   var target = snapLatLng(gps.vel.x * eff, gps.vel.y * eff,
                           gps.filt.lat, gps.filt.lng);
   var headingTarget = gps.heading;
@@ -11369,6 +11582,15 @@ function updateSpeedUI(){
     var sp = gps.speed;
     if (age > 4) sp *= Math.exp(-(age - 4) / 3);
     kmh = Math.round(sp * 3.6);
+  }
+  /* zona muerta en pantalla, como Waze: quieto es 0 clavado y en
+     carro no se enseñan 1-3 km/h de jitter */
+  if (kmh != null){
+    if (gps.still) kmh = 0;
+    else if (presenceMode === "car" && kmh <= 3) kmh = 0;
+    else if (presenceMode === "car" && kmh <= 5 &&
+             gps.stillScore >= 0.5) kmh = 0; /* frenando a parar */
+    else if (presenceMode === "bike" && kmh <= 1) kmh = 0;
   }
   /* estacionado: velocidad ~0 sostenida (7 s) con GPS fresco y en
      modo carro; desaparece en cuanto te mueves (3 km/h o más) */
@@ -15689,9 +15911,12 @@ function subscribePresence(){
    comprados y equipado, guardados, recientes, casa/trabajo,
    apariencia y ajustes. Al primer login se fusiona lo local con lo
    de la nube sin perder nada (puntos y carros: mayor/unión;
-   guardados y recientes: unión). Si las reglas dryve_users aún no
-   están publicadas, la app lo dice y sigue guardando en el
-   dispositivo. */
+   guardados y recientes: unión; ajustes, casa y trabajo: gana el
+   cambio más nuevo por marca de tiempo, nunca la foto de cuando se
+   creó la cuenta). Si las reglas dryve_users aún no están
+   publicadas o rechazan campos nuevos, la subida reintenta con
+   formas más simples y lo demás sigue guardado en el dispositivo
+   sin devolverse. */
 var accountUser = null;
 var accountSyncState = "loading"; // loading|guest|syncing|live|blocked|offline
 var accountSyncTimer = null;
@@ -15829,7 +16054,10 @@ function accountSnapshot(){
       themeMode: themeMode, sharedTheme: sharedTheme,
       view3d: !!mapView3D, presence: !!presenceOn, transport: transport,
       companion: !!companionOn, voice: !!voiceOnPref,
-      speedoStyle: speedoStyle
+      speedoStyle: speedoStyle,
+      /* cuándo se tocaron los ajustes por última vez en este
+         dispositivo: en la fusión gana el más nuevo */
+      updatedAt: settingsStampAt || 0
     }
   };
   var bd = birthdateForSnapshot();
@@ -15879,8 +16107,16 @@ function validSettings(s, fallback){
     companion: typeof s.companion === "boolean" ? s.companion : fallback.companion,
     voice: typeof s.voice === "boolean" ? s.voice : fallback.voice,
     speedoStyle: ["digital","needle"].indexOf(s.speedoStyle) !== -1
-      ? s.speedoStyle : fallback.speedoStyle
+      ? s.speedoStyle : fallback.speedoStyle,
+    updatedAt: (typeof s.updatedAt === "number" && isFinite(s.updatedAt))
+      ? s.updatedAt : 0
   };
+}
+function cloudSettingsStamp(cloud){
+  return (cloud && cloud.settings &&
+          typeof cloud.settings.updatedAt === "number" &&
+          isFinite(cloud.settings.updatedAt))
+    ? cloud.settings.updatedAt : 0;
 }
 function mergeCloudData(cloud){
   var local = accountSnapshot();
@@ -15896,6 +16132,8 @@ function mergeCloudData(cloud){
   var equipped = (cloud.equipped === "arrow" ||
                   owned.indexOf(cloud.equipped) !== -1)
     ? cloud.equipped : local.equipped;
+  var localSettingsNewer = !cloud.settings ||
+    (local.settings.updatedAt || 0) > cloudSettingsStamp(cloud);
   var merged = {
     version: 1,
     email: local.email || cloud.email || "",
@@ -15910,10 +16148,18 @@ function mergeCloudData(cloud){
     seen: !!cloud.seen || local.seen,
     saved: unionPlaces(local.saved, cleanCloudList(cloud.saved, 100), 100),
     recents: unionPlaces(local.recents, cleanCloudList(cloud.recents, 15), 15),
-    home: cleanCloudPlace(cloud.home) || local.home,
-    work: cleanCloudPlace(cloud.work) || local.work,
-    settings: cloud.settings
-      ? validSettings(cloud.settings, local.settings) : local.settings
+    /* ajustes, casa y trabajo: gana el cambio más nuevo. Si tocaste
+       el tema (app oscura, mapa satélite/oscuro…) después de crear
+       la cuenta, tu cambio local es más nuevo que la foto guardada
+       en la nube y NO se devuelve a como estaba al crearla, aunque
+       la subida falle o llegue tarde. En un dispositivo nuevo sin
+       cambios locales (marca 0) manda la cuenta, como debe ser. */
+    home: localSettingsNewer ? local.home
+      : (cleanCloudPlace(cloud.home) || local.home),
+    work: localSettingsNewer ? local.work
+      : (cleanCloudPlace(cloud.work) || local.work),
+    settings: localSettingsNewer ? local.settings
+      : validSettings(cloud.settings, local.settings)
   };
   var bd = validBirthdateStr(cloud.birthdate) || local.birthdate || null;
   if (bd) merged.birthdate = bd;
@@ -15948,6 +16194,17 @@ function applyAccountData(data){
     store("dryve.work", workPlace);
     appearance = data.settings.appearance;
     store("dryve.appearance", appearance);
+    /* si los ajustes que ganaron traen marca más nueva (vinieron de
+       la cuenta), la marca local se iguala a esa: así un snapshot
+       viejo que llegue después no puede pisarlos */
+    if (typeof data.settings.updatedAt === "number" &&
+        data.settings.updatedAt > settingsStampAt){
+      settingsStampAt = data.settings.updatedAt;
+      try{
+        localStorage.setItem("dryve.settingsUpdatedAt",
+                             JSON.stringify(settingsStampAt));
+      }catch(e){}
+    }
     themeMode = ["shared","separate"].indexOf(data.settings.themeMode) !== -1
       ? data.settings.themeMode : "separate";
     store("dryve.themeMode", themeMode);
@@ -16023,48 +16280,72 @@ function uploadAccountData(data){
   if (!accountUser || !reportsDb) return Promise.resolve();
   data = data || accountSnapshot();
   accountLastHash = snapshotHash(data);
-  var payload = Object.assign({}, data, {
-    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  var stamp = firebase.firestore.FieldValue.serverTimestamp();
+  var full = Object.assign({}, data, {updatedAt: stamp});
+  /* Si las reglas dryve_users publicadas son de una versión anterior
+     y rechazan campos nuevos (birthdate, settings.updatedAt, tema
+     del mapa por separado…), la subida completa se cae y antes el
+     listener reaplicaba la foto vieja de la cuenta: por eso el tema
+     se devolvía solo. Ahora se reintenta con formas cada vez más
+     simples hasta que una entre: lo esencial (tema de la app en
+     settings.appearance y tema del mapa en settings.layer, incluido
+     satélite) queda en la cuenta sí o sí, y lo demás sigue guardado
+     en el dispositivo protegido por su marca de tiempo. */
+  var variants = [full];
+  if (full.birthdate){
+    var noBirth = Object.assign({}, full);
+    delete noBirth.birthdate;
+    variants.push(noBirth);
+  }
+  var noStamp = Object.assign({}, variants[variants.length - 1], {
+    settings: Object.assign({}, data.settings)
   });
-  return reportsDb.collection("dryve_users").doc(accountUser.uid)
-    .set(payload)
-    .then(function(){
-      birthdateCloudPending = false;
-      accountSyncState = "live";
-      renderAccountBox();
-      announceSyncOnce();
-    })
-    .catch(function(err){
-      if (err && err.code === "permission-denied" && payload.birthdate){
-        /* reglas dryve_users sin birthdate todavía: sincronizar todo
-           lo demás igual y dejar la fecha pendiente en el dispositivo */
-        var retry = Object.assign({}, payload);
-        delete retry.birthdate;
-        return reportsDb.collection("dryve_users").doc(accountUser.uid)
-          .set(retry)
-          .then(function(){
-            birthdateCloudPending = true;
-            accountSyncState = "live";
-            renderAccountBox();
-            announceSyncOnce();
-          })
-          .catch(function(err2){
-            accountSyncState = (err2 && err2.code === "permission-denied")
-              ? "blocked" : "offline";
-            if (accountSyncState === "blocked") accountBlockedAt = Date.now();
-            renderAccountBox();
-            announceSyncOnce();
-          });
-      }
-      if (err && err.code === "permission-denied"){
-        accountSyncState = "blocked";
-        accountBlockedAt = Date.now();
-      } else {
-        accountSyncState = "offline";
-      }
-      renderAccountBox();
-      announceSyncOnce();
-    });
+  delete noStamp.settings.updatedAt;
+  variants.push(noStamp);
+  variants.push({
+    version: 1,
+    email: data.email || "",
+    points: data.points, owned: data.owned, equipped: data.equipped,
+    saved: data.saved, recents: data.recents,
+    home: data.home, work: data.work,
+    settings: {
+      appearance: data.settings.appearance,
+      accent: data.settings.accent,
+      layer: data.settings.layer,
+      view3d: data.settings.view3d,
+      presence: data.settings.presence,
+      transport: data.settings.transport
+    },
+    updatedAt: stamp,
+    _legacyMerge: true
+  });
+  var docRef = reportsDb.collection("dryve_users").doc(accountUser.uid);
+  function attempt(i){
+    var payload = Object.assign({}, variants[i]);
+    var merge = !!payload._legacyMerge;
+    delete payload._legacyMerge;
+    return (merge ? docRef.set(payload, {merge:true}) : docRef.set(payload))
+      .then(function(){
+        birthdateCloudPending = !!full.birthdate && !payload.birthdate;
+        accountSyncState = "live";
+        renderAccountBox();
+        announceSyncOnce();
+      })
+      .catch(function(err){
+        if (err && err.code === "permission-denied" &&
+            i + 1 < variants.length)
+          return attempt(i + 1);
+        if (err && err.code === "permission-denied"){
+          accountSyncState = "blocked";
+          accountBlockedAt = Date.now();
+        } else {
+          accountSyncState = "offline";
+        }
+        renderAccountBox();
+        announceSyncOnce();
+      });
+  }
+  return attempt(0);
 }
 function scheduleAccountSync(){
   if (accountApplying || !accountUser || !reportsDb) return;
@@ -16085,18 +16366,37 @@ function startAccountSync(user){
       if (!accountUser || accountUser.uid !== user.uid) return;
       if (snap.metadata && snap.metadata.hasPendingWrites) return;
       var cloud = snap.exists ? snap.data() : null;
+      /* ¿los ajustes de este dispositivo son más nuevos que los de
+         la nube? Entonces mandan los locales (mergeCloudData ya los
+         prefiere) y toca subirlos, no reaplicar la foto vieja */
+      var localNewer = settingsStampAt > cloudSettingsStamp(cloud);
       var merged = mergeCloudData(cloud);
       var hash = snapshotHash(merged);
       var first = accountSyncedUid !== user.uid;
-      if (hash !== accountLastHash){
+      var changed = hash !== accountLastHash;
+      if (changed){
         accountLastHash = hash;
         applyAccountData(merged);
       }
       accountSyncedUid = user.uid;
       if (first || !cloud){
         uploadAccountData(merged);
-      } else {
+      } else if (changed && localNewer){
+        /* llegó una foto vieja de la nube después de un cambio
+           local (o la subida anterior fue rechazada): los ajustes
+           nuevos se quedan y se reintenta la subida con calma */
+        if (accountSyncState !== "blocked"){
+          accountSyncState = "syncing";
+          renderAccountBox();
+        }
+        scheduleAccountSync();
+      } else if (accountSyncState !== "blocked"){
         accountSyncState = "live";
+        renderAccountBox();
+        announceSyncOnce();
+      } else {
+        /* eco de una subida rechazada: se queda «blocked» y los
+           ajustes locales nuevos no se tocan */
         renderAccountBox();
         announceSyncOnce();
       }
@@ -21275,6 +21575,9 @@ initReports();
 
 /* ================= arranque ================= */
 applyAccent(accentName, false);
+/* desde aquí, cada cambio de ajustes del usuario mueve su marca de
+   tiempo y gana contra la foto vieja de la cuenta */
+settingsStampReady = true;
 renderMenuLists();
 icons();
 setAttribution();
