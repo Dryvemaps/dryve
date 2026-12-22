@@ -21,14 +21,19 @@
   :root{
     --accent:#a3e635;
     --accent-ink:#1e3300;
-    --bg:#10151c;
-    --panel:#1a212b;
-    --panel-2:#222b37;
-    --panel-3:#2a3442;
-    --border:#2e3947;
-    --text:#f2f6fa;
-    --muted:#9fb0c0;
-    --muted-2:#71839a;
+    --bg:#17181c;
+    --panel:rgba(30,30,32,.88);
+    --panel-2:rgba(118,118,128,.24);
+    --panel-3:rgba(118,118,128,.36);
+    --border:rgba(255,255,255,.13);
+    --text:#ffffff;
+    --muted:#aeaeb2;
+    --muted-2:#8e8e93;
+    --glass:rgba(30,30,32,.72);
+    --glass-soft:rgba(118,118,128,.26);
+    --glass-border:rgba(255,255,255,.14);
+    --hairline:rgba(255,255,255,.10);
+    --accent-text:var(--accent);
     --shadow:0 10px 30px rgba(0,0,0,.45), 0 2px 8px rgba(0,0,0,.35);
     --safe-b:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
   }
@@ -36,7 +41,7 @@
   html,body{height:100%}
   body{
     margin:0;background:var(--bg);color:var(--text);
-    font-family:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Manrope","Segoe UI",sans-serif;
     overflow:hidden;
   }
   button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
@@ -52,13 +57,19 @@
   .wicon svg,.wbubble svg{width:auto!important;height:auto!important}
 
   body.light{
-    --bg:#e9efe6; --panel:#ffffff; --panel-2:#eef2f4; --panel-3:#dde5eb;
-    --border:#cfd9e1; --text:#17212b; --muted:#4d5f6d; --muted-2:#71828f;
-    --shadow:0 10px 28px rgba(23,40,55,.22), 0 2px 8px rgba(23,40,55,.14);
+    --bg:#f3efe3; --panel:rgba(252,251,247,.9);
+    --panel-2:rgba(118,118,128,.13); --panel-3:rgba(118,118,128,.22);
+    --border:rgba(60,50,30,.11); --text:#1c1c1e; --muted:#636366; --muted-2:#8e8e93;
+    --glass:rgba(250,248,242,.74);
+    --glass-soft:rgba(118,118,128,.13);
+    --glass-border:rgba(60,50,30,.10);
+    --hairline:rgba(60,50,30,.09);
+    --accent-text:color-mix(in srgb,var(--accent) 58%,#1a2e05);
+    --shadow:0 14px 38px rgba(80,70,40,.20), 0 2px 8px rgba(80,70,40,.12);
   }
-  #map{position:fixed;inset:0;z-index:0;background:#1a2129;
+  #map{position:fixed;inset:0;z-index:0;background:#17181c;
     -webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-  body.light #map{background:#e9efe6}
+  body.light #map{background:#f3efe3}
   .maplibregl-ctrl-attrib{display:none!important}
   .maplibregl-canvas{outline:none}
 
@@ -1861,9 +1872,15 @@
   #companion-bubble .cb-tail{
     position:absolute;left:-14px;bottom:12px;width:24px;height:28px;line-height:0;
   }
+  #companion-bubble .cb-head{
+    display:flex;align-items:baseline;gap:7px;margin-bottom:3px;
+  }
+  #companion-bubble .cb-name{
+    font-size:13.5px;font-weight:800;color:#17212b;
+  }
   #companion-bubble .cb-kind{
-    display:block;font-size:10.5px;font-weight:800;letter-spacing:1px;
-    text-transform:uppercase;color:#65a30d;margin-bottom:3px;
+    font-size:10.5px;font-weight:800;letter-spacing:1px;
+    text-transform:uppercase;color:#65a30d;
   }
   #companion-text{font-size:16.5px;font-weight:700;line-height:1.35}
   #companion-close{
@@ -2255,6 +2272,373 @@
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
   }
+
+  /* ================= interfaz estilo Apple Maps, marca dryve =================
+     Panel flotante translúcido a la izquierda en iPad/escritorio y hoja
+     inferior deslizable en teléfono, con el logo de dryve y Drily, el
+     buscador «Where to? ¿Para dónde?» con micrófono y avatar, Sugerencias,
+     Lugares con círculos grandes, Recientes, Tus guías y los botones de
+     compartir/marcar/reportar. Dibujos propios de dryve, lima como acento. */
+  #home-panel{
+    position:fixed;z-index:40;left:12px;
+    top:calc(12px + env(safe-area-inset-top,0px));
+    height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - var(--safe-b));
+    width:min(444px,calc(100vw - 24px));
+    display:flex;flex-direction:column;overflow:hidden;
+    background:var(--glass);border:1px solid var(--glass-border);
+    border-radius:30px;
+    box-shadow:0 18px 50px rgba(30,35,20,.28),0 3px 12px rgba(30,35,20,.16);
+    backdrop-filter:blur(24px) saturate(1.7);
+    -webkit-backdrop-filter:blur(24px) saturate(1.7);
+    transition:transform .38s cubic-bezier(.32,.9,.3,1),opacity .3s ease,
+      visibility 0s,height .38s cubic-bezier(.32,.9,.3,1);
+  }
+  body.nav-on #home-panel,
+  body:has(#sheet.open) #home-panel,
+  body:has(#menu.open) #home-panel{
+    transform:translateX(calc(-100% - 28px));opacity:0;visibility:hidden;
+    pointer-events:none;
+    transition:transform .38s cubic-bezier(.32,.9,.3,1),opacity .3s ease,
+      visibility 0s linear .38s,height .38s cubic-bezier(.32,.9,.3,1);
+  }
+  #home-handle{
+    display:flex;justify-content:center;padding:9px 0 2px;width:100%;
+    cursor:grab;flex:0 0 auto;touch-action:none;background:none;
+  }
+  #home-handle:active{cursor:grabbing}
+  #home-handle i{width:44px;height:5px;border-radius:99px;background:var(--panel-3);display:block}
+  /* posiciones del panel al arrastrar la rayita: completa, intermedia
+     y asomada (solo el buscador), con animación suave */
+  #home-panel.peek{height:92px}
+  #home-panel.half{height:min(64dvh,660px)}
+  #home-panel.full{
+    height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - var(--safe-b));
+  }
+  #home-panel .home-subrow,#home-panel #chips,#home-panel #home-body{
+    transition:opacity .25s ease;
+  }
+  #home-panel.peek .home-subrow,#home-panel.peek #chips,
+  #home-panel.peek #home-body{opacity:0;pointer-events:none}
+  #home-scroll{
+    overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;
+    padding:6px 16px 20px;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  #home-scroll::-webkit-scrollbar{display:none}
+  .home-head{display:flex;align-items:flex-start;gap:10px}
+  .home-brand{flex:0 0 84px;display:flex;flex-direction:column;padding-top:1px}
+  .home-brand-top{display:flex;align-items:center;gap:6px}
+  #logo-pin{width:32px;height:32px;flex:0 0 32px}
+  #logo-pin svg{width:32px;height:31px;display:block;overflow:visible}
+  .home-word{font-size:18px;font-weight:800;letter-spacing:-.8px;line-height:1}
+  .home-word .y{color:var(--accent)}
+  .home-drily{font-size:13px;font-weight:800;color:var(--muted);margin:2px 0 0 3px}
+  #searchpill{
+    flex:1;min-width:0;max-width:none;height:46px;border-radius:999px;
+    background:var(--glass-soft);border:1px solid transparent;box-shadow:none;
+    display:flex;align-items:center;gap:6px;padding:0 6px 0 13px;
+  }
+  #searchpill:focus-within{border-color:var(--accent)}
+  .search-ic{display:flex;color:var(--muted-2);flex:0 0 auto}
+  .search-ic svg{width:17px;height:17px}
+  #search-input{font-size:14.5px;font-weight:600}
+  #search-mic{width:30px;height:30px;flex:0 0 30px;color:var(--muted)}
+  #btn-menu{
+    width:40px;height:40px;flex:0 0 40px;border-radius:50%;
+    background:var(--accent);border:2px solid rgba(255,255,255,.65);
+    color:var(--accent-ink);font-size:19px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 8px 20px rgba(30,35,20,.25);
+    transition:transform .15s ease;
+  }
+  #btn-menu:active{transform:scale(.93)}
+  #btn-menu::after{display:none}
+  .home-subrow{display:flex;align-items:center;gap:9px;margin-top:13px}
+  #points-pill{
+    height:40px;padding:0 14px 0 11px;font-size:15px;gap:7px;
+    background:var(--glass-soft);border:1px solid var(--glass-border);
+    box-shadow:none;
+  }
+  #points-pill .pp-label{font-size:14px}
+  .home-beta{
+    font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;
+    color:var(--accent-ink);background:var(--accent);border-radius:99px;padding:3px 8px;
+  }
+  #chips{
+    position:static;display:flex;gap:7px;
+    margin:12px -16px 0;padding:2px 16px 4px;
+    overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  #chips .chip{
+    height:38px;padding:0 13px 0 6px;font-size:13px;font-weight:700;
+    background:var(--glass-soft);border:1px solid transparent;box-shadow:none;
+  }
+  #chips .chip .wbubble svg{width:26px!important;height:25px!important}
+  #chips .chip.active{border-color:var(--cat)}
+  .home-sec{margin-top:22px}
+  .home-sec-head{display:flex;align-items:baseline;gap:3px;padding:0 2px}
+  .home-sec-head h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.4px}
+  .home-sec-head .hsh-chev{color:var(--muted-2);font-size:19px;font-weight:800}
+  .home-sec-head .hsh-spacer{flex:1}
+  .home-sec-head .hsh-action{
+    font-size:14px;font-weight:700;color:var(--accent-text);padding:2px 0 2px 8px;
+  }
+  .home-card{
+    background:var(--glass-soft);border-radius:20px;margin-top:10px;overflow:hidden;
+  }
+  .home-row{
+    width:100%;display:flex;align-items:center;gap:12px;
+    padding:11px 14px;text-align:left;color:var(--text);
+  }
+  .home-row + .home-row{border-top:1px solid var(--hairline)}
+  .home-row:active{background:var(--panel-3)}
+  .hic-circle{
+    width:38px;height:38px;flex:0 0 38px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;color:#ffffff;
+  }
+  .hrow-main{flex:1;min-width:0}
+  .hrow-name{
+    display:block;font-size:16px;font-weight:700;letter-spacing:-.2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .hrow-sub{
+    display:block;font-size:13.5px;font-weight:600;color:var(--muted);margin-top:1px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .hrow-dist{flex:0 0 auto;font-size:13px;font-weight:700;color:var(--muted)}
+  .hrow-dots{flex:0 0 auto;color:var(--muted-2);font-size:17px;font-weight:900;letter-spacing:1px}
+  .home-empty{padding:15px 16px;color:var(--muted);font-weight:600;font-size:14px;line-height:1.5}
+  .home-places{
+    display:flex;gap:13px;overflow-x:auto;scrollbar-width:none;
+    margin:0 -16px;padding:13px 16px 5px;-webkit-overflow-scrolling:touch;
+  }
+  .home-places::-webkit-scrollbar{display:none}
+  .home-place{
+    flex:0 0 76px;display:flex;flex-direction:column;align-items:center;
+    gap:6px;text-align:center;color:var(--text);padding:0;
+  }
+  .home-place:active .hp-circle{transform:scale(.93)}
+  .hp-circle{
+    width:68px;height:68px;border-radius:50%;color:#ffffff;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 9px 19px rgba(30,35,20,.22);
+    transition:transform .15s ease;
+  }
+  .home-place.add .hp-circle{
+    background:var(--glass-soft);box-shadow:none;
+    border:1.5px dashed var(--glass-border);
+  }
+  .hp-name{
+    font-size:13.5px;font-weight:700;max-width:76px;line-height:1.15;
+    min-height:31px;display:flex;align-items:flex-start;justify-content:center;
+  }
+  .hp-sub{font-size:12.5px;font-weight:600;color:var(--muted);margin-top:-4px;
+    max-width:76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .home-place.add .hp-sub{color:var(--accent-text);font-weight:700}
+  .home-guides{
+    display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;
+    margin:0 -16px;padding:12px 16px 5px;-webkit-overflow-scrolling:touch;
+  }
+  .home-guides::-webkit-scrollbar{display:none}
+  .guide-card{
+    flex:0 0 168px;height:198px;border-radius:24px;position:relative;
+    background:#fde9a8;color:#1c1c1e;text-align:left;padding:16px;
+    display:flex;flex-direction:column;
+    box-shadow:0 10px 24px rgba(30,35,20,.16);
+    transition:transform .15s ease;
+  }
+  .guide-card:active{transform:scale(.97)}
+  body:not(.light) .guide-card{background:#4a3a10;color:#ffffff}
+  .guide-card.lime{background:#e3f5c2}
+  body:not(.light) .guide-card.lime{background:#2e4413}
+  .guide-card .gc-ic{display:flex;justify-content:center;margin-top:16px;color:#ff9500}
+  .guide-card.lime .gc-ic{color:#65a30d}
+  body:not(.light) .guide-card.lime .gc-ic{color:var(--accent)}
+  .guide-card .gc-dots{
+    position:absolute;top:11px;right:11px;width:30px;height:30px;border-radius:50%;
+    background:rgba(60,50,20,.18);color:inherit;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;font-weight:900;letter-spacing:1px;
+  }
+  .guide-card .gc-spacer{flex:1}
+  .guide-card .gc-name{font-size:17px;font-weight:800;letter-spacing:-.3px}
+  .guide-card .gc-sub{font-size:13px;font-weight:600;color:var(--muted);margin-top:2px}
+  body.light .guide-card .gc-sub{color:#6b6250}
+  .home-actions{margin-top:22px;display:flex;flex-direction:column;gap:9px}
+  .home-action{
+    height:52px;border-radius:999px;background:var(--glass-soft);
+    display:flex;align-items:center;gap:12px;padding:0 18px;
+    font-size:16px;font-weight:700;color:var(--accent-text);text-align:left;
+    transition:transform .15s ease;
+  }
+  .home-action:active{transform:scale(.98)}
+  .home-action .ha-ic{display:flex;flex:0 0 auto}
+  .home-action .ha-label{flex:1;text-align:center;margin-right:26px}
+  .home-foot{
+    margin-top:20px;text-align:center;color:var(--muted-2);
+    font-size:12.5px;font-weight:600;line-height:1.6;
+  }
+  .home-foot a{color:var(--muted)}
+  /* controles de la derecha en una sola cápsula, como la captura */
+  #sidebtns{
+    right:14px;top:calc(14px + env(safe-area-inset-top,0px));
+    gap:0;padding:6px;align-items:center;
+    background:var(--glass);border:1px solid var(--glass-border);
+    border-radius:999px;
+    box-shadow:0 14px 36px rgba(30,35,20,.26),0 2px 8px rgba(30,35,20,.14);
+    backdrop-filter:blur(22px) saturate(1.7);
+    -webkit-backdrop-filter:blur(22px) saturate(1.7);
+  }
+  #sidebtns .round-btn{
+    width:48px;height:48px;flex:0 0 48px;background:transparent;
+    border:none;box-shadow:none;color:var(--text);
+  }
+  #sidebtns #btn-layers{order:1}
+  #sidebtns #btn-locate{order:2;color:#1e9bff;box-shadow:inset 0 1px 0 var(--hairline)}
+  #sidebtns #btn-compass{order:3;background:transparent!important;position:relative;
+    box-shadow:inset 0 1px 0 var(--hairline)}
+  #sidebtns #btn-view{order:4;width:48px;padding:0;gap:2px;font-size:11.5px;
+    box-shadow:inset 0 1px 0 var(--hairline)}
+  #btn-locate.active{color:var(--accent-text)}
+  .compass-n{
+    position:absolute;top:3px;left:50%;transform:translateX(-50%);
+    font-size:10px;font-weight:900;color:#ff3b30;line-height:1;z-index:1;
+  }
+  #compass-needle{margin-top:7px}
+  #compass-needle svg{width:25px;height:25px}
+  #layers-pop{
+    right:78px;top:calc(14px + env(safe-area-inset-top,0px));
+    background:var(--glass);border:1px solid var(--glass-border);border-radius:24px;
+    backdrop-filter:blur(24px) saturate(1.7);
+    -webkit-backdrop-filter:blur(24px) saturate(1.7);
+  }
+  /* resultados de búsqueda sobre el panel, como la hoja de Apple */
+  #dropdown{
+    left:28px;right:auto;width:min(412px,calc(100vw - 56px));max-width:none;
+    top:calc(116px + env(safe-area-inset-top,0px));
+    background:var(--glass);border:1px solid var(--glass-border);border-radius:24px;
+    backdrop-filter:blur(26px) saturate(1.7);
+    -webkit-backdrop-filter:blur(26px) saturate(1.7);
+    max-height:min(64dvh,560px);
+  }
+  /* ficha del lugar y menú: mismo panel flotante translúcido */
+  #sheet{
+    background:var(--glass);border:1px solid var(--glass-border);border-radius:30px;
+    backdrop-filter:blur(26px) saturate(1.7);
+    -webkit-backdrop-filter:blur(26px) saturate(1.7);
+    box-shadow:0 18px 50px rgba(30,35,20,.30),0 3px 12px rgba(30,35,20,.16);
+  }
+  @media (min-width:860px){
+    #sheet{
+      left:12px;width:min(444px,calc(100vw - 24px));
+      top:calc(12px + env(safe-area-inset-top,0px));bottom:calc(12px + var(--safe-b));
+    }
+  }
+  #menu{
+    top:calc(12px + env(safe-area-inset-top,0px));
+    bottom:calc(12px + var(--safe-b));left:12px;
+    width:min(444px,calc(100vw - 24px));
+    background:var(--glass);border:1px solid var(--glass-border);border-radius:30px;
+    box-shadow:0 18px 50px rgba(30,35,20,.30),0 3px 12px rgba(30,35,20,.16);
+    backdrop-filter:blur(26px) saturate(1.7);
+    -webkit-backdrop-filter:blur(26px) saturate(1.7);
+    transform:translateX(calc(-100% - 28px));
+    padding-top:18px;
+  }
+  #report-panel,#report-card,#toast{
+    background:var(--glass);border-color:var(--glass-border);
+    backdrop-filter:blur(26px) saturate(1.7);
+    -webkit-backdrop-filter:blur(26px) saturate(1.7);
+  }
+  /* navegación: banner y barra inferior en el mismo lenguaje */
+  #nav-banner{border-radius:30px}
+  #nav-bottom{
+    background:var(--glass);border:1px solid var(--glass-border);border-radius:30px;
+    backdrop-filter:blur(24px) saturate(1.7);
+    -webkit-backdrop-filter:blur(24px) saturate(1.7);
+  }
+  @media (min-width:701px){
+    #nav-side{
+      gap:0;padding:6px;align-items:center;
+      background:var(--glass);border:1px solid var(--glass-border);border-radius:999px;
+      box-shadow:0 14px 36px rgba(30,35,20,.26);
+      backdrop-filter:blur(22px) saturate(1.7);
+      -webkit-backdrop-filter:blur(22px) saturate(1.7);
+    }
+    #nav-side .round-btn{background:transparent;border:none;box-shadow:none;color:var(--text)}
+    #nav-side .round-btn + .round-btn{box-shadow:inset 0 1px 0 var(--hairline)}
+  }
+  /* avisos y velocímetro sin tapar el panel */
+  @media (min-width:860px){
+    #offline-banner{left:calc(50% + 232px);top:calc(16px + env(safe-area-inset-top,0px))}
+    #install-card{top:calc(16px + env(safe-area-inset-top,0px))}
+    body.offline #install-card{top:calc(112px + env(safe-area-inset-top,0px))}
+    #attrib{left:468px;bottom:calc(14px + var(--safe-b))}
+    #speed-pill{left:468px}
+    #reports-status{left:468px}
+    #toast{left:calc(50% + 232px)}
+  }
+  /* teléfono: hoja inferior deslizable */
+  @media (max-width:700px){
+    #home-panel{
+      left:8px;right:8px;top:auto;width:auto;
+      bottom:calc(8px + var(--safe-b));
+      height:min(40dvh,380px);
+    }
+    #home-panel.peek{height:92px}
+    #home-panel.half{height:min(40dvh,380px)}
+    #home-panel.full{
+      height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - var(--safe-b));
+    }
+    #home-scroll{padding-top:4px}
+    .home-head{flex-wrap:wrap}
+    .home-brand{order:1;flex-basis:90px;transition:height .3s ease,opacity .25s ease}
+    #btn-menu{order:2;margin-left:auto}
+    #searchpill{order:3;flex:1 1 100%;margin-top:10px}
+    #home-panel.peek .home-brand{height:0;opacity:0;overflow:hidden}
+    #home-panel.peek #searchpill{order:1;flex:1 1 auto;margin-top:0}
+    #home-panel.peek #btn-menu{order:2;margin-left:0}
+    body:has(#sheet.open) #home-panel,
+    body:has(#menu.open) #home-panel{transform:translateY(calc(100% + 28px))}
+    body.nav-on #home-panel{transform:translateY(calc(100% + 28px))}
+    #dropdown{
+      left:16px;right:16px;width:auto;
+      top:calc(112px + env(safe-area-inset-top,0px));
+      max-height:min(66dvh,600px);
+    }
+    body.search-open #home-panel{
+      height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - var(--safe-b));
+    }
+    body.search-open .home-brand{display:none}
+    body.search-open #btn-menu{
+      width:40px;flex-basis:40px;opacity:1;transform:none;pointer-events:auto;
+    }
+    body.search-open #searchpill{border-color:var(--accent)}
+    #btn-report{bottom:calc(min(40dvh,380px) + 20px + var(--safe-b));right:12px}
+    body.nav-on #btn-report{bottom:calc(122px + var(--safe-b));right:10px}
+    #speed-pill{left:12px;bottom:calc(min(40dvh,380px) + 20px + var(--safe-b))}
+    body.home-full #speed-pill,body.home-full #reports-status{display:none!important}
+    #reports-status{left:12px;bottom:calc(min(40dvh,380px) + 84px + var(--safe-b))}
+    #attrib{display:none}
+    #points-float{top:auto;bottom:calc(min(40dvh,380px) + 76px + var(--safe-b))}
+    #offline-banner{
+      top:calc(12px + env(safe-area-inset-top,0px));right:76px;
+      font-size:13px;padding:10px 12px;border-radius:16px;
+    }
+    #offline-banner small{font-size:12px}
+    #install-card{
+      top:calc(12px + env(safe-area-inset-top,0px));
+      padding:12px 13px 11px;border-radius:20px;
+    }
+    body.offline #install-card{top:calc(104px + env(safe-area-inset-top,0px))}
+    #install-card h2{font-size:15px}
+    #install-card p{font-size:12.5px;line-height:1.45;margin-top:7px}
+    #toast{top:calc(14px + env(safe-area-inset-top,0px))}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #home-panel{transition:none}
+  }
+
 </style>
 </head>
 <body>
@@ -2267,25 +2651,38 @@
   <p>Where to? ¿Para dónde?</p>
 </div>
 
-<header id="topbar">
-  <button class="round-btn" id="btn-menu" aria-label="Abrir menú"><span data-wicon="menu" data-size="26"></span></button>
-  <div id="searchpill">
-    <button id="search-back" aria-label="Cerrar buscador"><span data-wicon="arrowLeft" data-size="21"></span></button>
-    <button type="button" class="logo-pin dryve-logo-tap" id="logo-pin" aria-label="Logo de dryve: tócalo y suena el sonido oficial" title="dryve"></button>
-    <span class="word">dr<span class="y">y</span>ve</span>
-    <span class="beta">beta</span>
-    <span class="divider"></span>
-    <input id="search-input" type="text" placeholder="¿Para dónde?" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Buscar lugares o direcciones">
-    <button id="search-clear" aria-label="Borrar búsqueda"><span data-wicon="x" data-size="19"></span></button>
-    <button id="search-mic" aria-label="Buscar por voz"><span data-wicon="mic" data-size="23"></span></button>
+<aside id="home-panel" class="half" aria-label="Panel principal de dryve">
+  <button type="button" id="home-handle" aria-label="Bajar o subir el panel: arrastra la rayita o tócala para cambiar su tamaño"><i></i></button>
+  <div id="home-scroll">
+    <div class="home-head">
+      <div class="home-brand">
+        <div class="home-brand-top">
+          <button type="button" class="dryve-logo-tap" id="logo-pin" aria-label="Drily, el logo de dryve con ojos: tócalo y suena el sonido oficial" title="Drily"></button>
+          <span class="home-word">dr<span class="y">y</span>ve</span>
+        </div>
+        <span class="home-drily">Drily</span>
+      </div>
+      <div id="searchpill">
+        <button id="search-back" aria-label="Cerrar buscador"><span data-wicon="arrowLeft" data-size="21"></span></button>
+        <span class="search-ic" data-wicon="search" data-size="19"></span>
+        <input id="search-input" type="text" placeholder="Where to? ¿Para dónde?" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Buscar lugares o direcciones">
+        <button id="search-clear" aria-label="Borrar búsqueda"><span data-wicon="x" data-size="19"></span></button>
+        <button id="search-mic" aria-label="Buscar por voz"><span data-wicon="mic" data-size="22"></span></button>
+      </div>
+      <button id="btn-menu" aria-label="Abrir menú y mi cuenta" title="Menú y mi cuenta"><span data-wicon="user" data-size="24"></span></button>
+    </div>
+    <div class="home-subrow">
+      <button id="points-pill" aria-label="Mis puntos y mi garaje de carros">
+        <span data-wicon="coins" data-size="24"></span><span id="points-balance">0</span>
+        <span class="pp-car"><span data-wicon="car" data-size="26" data-color="#a3e635"></span></span>
+        <span class="pp-label">Mi garaje</span>
+      </button>
+      <span class="home-beta">beta</span>
+    </div>
+    <nav id="chips" aria-label="Categorías"></nav>
+    <div id="home-body"></div>
   </div>
-  <button id="points-pill" aria-label="Mis puntos y mi garaje de carros">
-    <span data-wicon="coins" data-size="27"></span><span id="points-balance">0</span>
-    <span class="pp-car"><span data-wicon="car" data-size="28" data-color="#a3e635"></span></span>
-  </button>
-</header>
-
-<nav id="chips" aria-label="Categorías"></nav>
+</aside>
 
 <div id="dropdown" role="listbox" aria-label="Resultados de búsqueda"></div>
 
@@ -2293,6 +2690,7 @@
   <button class="round-btn" id="btn-layers" aria-label="Capas del mapa"><span data-wicon="layers" data-size="25"></span></button>
   <button class="round-btn" id="btn-view" aria-label="Cambiar entre vista 2D plana y 3D inclinada" aria-pressed="false"><span class="v2 on">2D</span><span class="sep">/</span><span class="v3">3D</span></button>
   <button class="round-btn" id="btn-compass" aria-label="Apuntar al norte">
+    <span class="compass-n" aria-hidden="true">N</span>
     <span id="compass-needle">
       <svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true">
         <polygon points="24,4 32,24 24,19 16,24" fill="#ff4d4d"/>
@@ -2498,11 +2896,11 @@
       </button>
       <p class="menu-empty" id="menu-presence-status" style="margin-top:10px">Buscando personas de dryve cerca…</p>
 
-      <div class="menu-h"><span data-wicon="route" data-bubble="#a3e635" data-size="32"></span> Compañero de ruta</div>
+      <div class="menu-h"><span data-wicon="route" data-bubble="#a3e635" data-size="32"></span> Drily, tu compañero de ruta</div>
       <button class="presence-row" id="companion-toggle" role="switch" aria-checked="true">
         <span class="pr-main">
-          <span class="pr-name">El logo de dryve</span>
-          <span class="pr-sub">Mientras navegas, el logo de dryve te cuenta chistes, datos curiosos y cómo va tu ruta, en una burbuja larga junto a él. Tócalo para otra frase al instante. Se calla cerca de los giros.</span>
+          <span class="pr-name">Drily</span>
+          <span class="pr-sub">Drily es el logo de dryve con ojos. Mientras navegas te cuenta chistes, datos curiosos y cómo va tu ruta, en una burbuja larga junto a él, con su voz aguda. Tócalo para otra frase al instante. Se calla cerca de los giros.</span>
         </span>
         <span class="pr-switch" aria-hidden="true"></span>
       </button>
@@ -2717,13 +3115,13 @@
   <span class="sp-num">0</span><span class="sp-unit">km/h</span>
 </div>
 
-<div id="companion" aria-label="Compañero de ruta">
-  <button id="companion-car" aria-label="El logo de dryve, tu compañero de ruta: tócame para un chiste o dato curioso"></button>
+<div id="companion" aria-label="Drily, tu compañero de ruta">
+  <button id="companion-car" aria-label="Drily, tu compañero de ruta: tócame para un chiste o dato curioso"></button>
   <div id="companion-bubble" role="status">
     <span class="cb-tail" aria-hidden="true"><svg width="24" height="28" viewBox="0 0 24 28"><path d="M22 3C14 7 6.5 13 3.2 20.4 1.7 23.8 4.6 26.8 8.2 25.2 13.4 22.9 18.4 19.4 22 15Z" fill="#ffffff"/></svg></span>
-    <span class="cb-kind" id="companion-kind">Tu ruta</span>
+    <span class="cb-head"><span class="cb-name">Drily</span><span class="cb-kind" id="companion-kind">Tu ruta</span></span>
     <span id="companion-text"></span>
-    <button id="companion-close" aria-label="Apagar el compañero"><span data-wicon="x" data-size="14"></span></button>
+    <button id="companion-close" aria-label="Apagar a Drily"><span data-wicon="x" data-size="14"></span></button>
   </div>
 </div>
 
@@ -3271,6 +3669,7 @@ if (store("dryve.colorLima") === "1" && ACCENTS[store("dryve.color")]){
 var saved = store("dryve.saved") || [];
 var recents = store("dryve.recents") || [];
 var homePlace = store("dryve.home") || null;   // casa guardada
+var markedPlace = store("dryve.marked") || null; // ubicación marcada
 var workPlace = store("dryve.work") || null;   // trabajo guardado
 /* Apariencia por separado: tema de la APP (auto/claro/oscuro) y tema
    del MAPA (auto/claro/oscuro/satélite), guardados aparte. Puedes
@@ -3472,41 +3871,41 @@ function repaintDark(style){
   /* sin cajas de edificios: fuera cualquier extrusión del estilo base */
   style.layers = style.layers.filter(function(l){ return l.type !== "fill-extrusion"; });
   var paint = {
-    "background": {"background-color":"#1a2129"},
-    "water": {"fill-color":"#0e3352"},
-    "waterway": {"line-color":"#0e3352"},
+    "background": {"background-color":"#17181c"},
+    "water": {"fill-color":"#0b2a3d"},
+    "waterway": {"line-color":"#0b2a3d"},
     "water_name": {"text-color":"#8fc3e8","text-halo-color":"rgba(8,20,32,.85)","text-halo-width":1.2},
     "landcover_ice_shelf": {"fill-color":"#232c36"},
     "landcover_glacier": {"fill-color":"#232c36"},
-    "landuse_residential": {"fill-color":"#202833","fill-opacity":0.65},
-    "landcover_wood": {"fill-color":"#17301f"},
-    "landuse_park": {"fill-color":"#1a3a24"},
-    "building": {"fill-color":"#262f3a","fill-outline-color":"#323d4a"},
+    "landuse_residential": {"fill-color":"#1e1e21","fill-opacity":0.8},
+    "landcover_wood": {"fill-color":"#17351f"},
+    "landuse_park": {"fill-color":"#1a3d26"},
+    "building": {"fill-color":"#242426","fill-outline-color":"#333336"},
     "aeroway-taxiway": {"line-color":"#2b333e"},
     "aeroway-runway-casing": {"line-color":"#39424e"},
     "aeroway-area": {"fill-color":"#232b34"},
     "aeroway-runway": {"line-color":"#2b333e"},
-    "road_area_pier": {"fill-color":"#1a2129"},
+    "road_area_pier": {"fill-color":"#17181c"},
     "road_pier": {"line-color":"#39424e"},
     "highway_path": {"line-color":"#333d49"},
-    "highway_minor": {"line-color":"#454f5c","line-opacity":1,
+    "highway_minor": {"line-color":"#3a3a3c","line-opacity":1,
       "line-width":["interpolate",["exponential",1.55],["zoom"],13,2.4,16,7,20,22]},
-    "highway_major_casing": {"line-color":"#2a313b",
+    "highway_major_casing": {"line-color":"#2c2c2e",
       "line-width":["interpolate",["exponential",1.3],["zoom"],10,4.5,13,7.5,16,13,20,27]},
-    "highway_major_inner": {"line-color":"#9aa6b5",
+    "highway_major_inner": {"line-color":"#636366",
       "line-width":["interpolate",["exponential",1.3],["zoom"],10,2.6,13,5.2,16,10.5,20,24]},
-    "highway_major_subtle": {"line-color":"#7d8a99"},
+    "highway_major_subtle": {"line-color":"#48484a"},
     "highway_motorway_casing": {"line-color":"#a86e0a",
       "line-width":["interpolate",["exponential",1.4],["zoom"],5.8,2.4,8,4,11,7,14,11,18,19,20,29]},
     "highway_motorway_inner": {"line-color":"#ffb340",
       "line-width":["interpolate",["exponential",1.4],["zoom"],5.8,1.4,8,2.6,11,4.6,14,8,18,16,20,26]},
     "highway_motorway_subtle": {"line-color":"#ffb340"},
     "railway_transit": {"line-color":"#333d49"},
-    "railway_transit_dashline": {"line-color":"#1a2129"},
+    "railway_transit_dashline": {"line-color":"#17181c"},
     "railway_minor": {"line-color":"#333d49"},
-    "railway_minor_dashline": {"line-color":"#1a2129"},
+    "railway_minor_dashline": {"line-color":"#17181c"},
     "railway": {"line-color":"#333d49"},
-    "railway_dashline": {"line-color":"#1a2129"},
+    "railway_dashline": {"line-color":"#17181c"},
     "highway_name_other": {"text-color":"#e3eaf2","text-halo-color":"rgba(10,14,18,.9)","text-halo-width":1.4},
     "highway_name_motorway": {"text-color":"#4a3205","text-halo-color":"rgba(255,179,64,.85)","text-halo-width":1.2},
     "boundary_state": {"line-color":"#4a5563"},
@@ -3520,6 +3919,15 @@ function repaintDark(style){
     if (layer.id === "landcover_wood" && layer.paint) delete layer.paint["fill-pattern"];
     if (layer.id === "place_suburb" || layer.id === "place_other"){
       layer.maxzoom = Math.max(layer.maxzoom || 0, 16.5);
+    }
+    if (layer.type === "symbol" && !/^place_/.test(layer.id) &&
+        !/water|highway_name_motorway/.test(layer.id)){
+      layer.paint = Object.assign({}, layer.paint, {
+        "text-color": "#c9d4df",
+        "text-halo-color": "rgba(10,12,14,.9)",
+        "text-halo-width": 1.3,
+        "icon-opacity": 0.85
+      });
     }
     if (layer.type === "symbol" && /^place_/.test(layer.id)){
       layer.paint = Object.assign({}, layer.paint, {
@@ -3537,19 +3945,19 @@ function repaintDark(style){
 function repaintLight(style){
   style.layers = style.layers.filter(function(l){ return l.type !== "fill-extrusion"; });
   var paint = {
-    "background": {"background-color":"#e9efe3"},
-    "water": {"fill-color":"#aad4f5"},
-    "waterway": {"line-color":"#8fc3e8"},
+    "background": {"background-color":"#f3efe3"},
+    "water": {"fill-color":"#a9d3e8"},
+    "waterway": {"line-color":"#93c4de"},
     "water_name": {"text-color":"#2f6f9f","text-halo-color":"rgba(255,255,255,.85)","text-halo-width":1.2},
     "water_name_point_label": {"text-color":"#2f6f9f","text-halo-color":"rgba(255,255,255,.85)","text-halo-width":1.2},
     "water_name_line_label": {"text-color":"#2f6f9f","text-halo-color":"rgba(255,255,255,.85)","text-halo-width":1.2},
     "landcover_ice_shelf": {"fill-color":"#f4f7f2"},
     "landcover_glacier": {"fill-color":"#f4f7f2"},
-    "landuse_residential": {"fill-color":"#f0ecdc","fill-opacity":0.8},
-    "landcover_wood": {"fill-color":"#bfe0ae"},
-    "landuse_park": {"fill-color":"#cdeac0"},
-    "park": {"fill-color":"#cdeac0"},
-    "building": {"fill-color":"#e0d9c8","fill-outline-color":"#c9bfa8"},
+    "landuse_residential": {"fill-color":"#f8f4e9","fill-opacity":0.9},
+    "landcover_wood": {"fill-color":"#cfe8bd"},
+    "landuse_park": {"fill-color":"#d7efc4"},
+    "park": {"fill-color":"#d7efc4"},
+    "building": {"fill-color":"#e9e1cf","fill-outline-color":"#d8cdb4"},
     "aeroway-taxiway": {"line-color":"#d8d2c2"},
     "aeroway-runway-casing": {"line-color":"#c4bda9"},
     "aeroway-area": {"fill-color":"#e6e1d2"},
@@ -3559,16 +3967,16 @@ function repaintLight(style){
     "highway_path": {"line-color":"#d5cfbd"},
     "highway_minor": {"line-color":"#ffffff","line-opacity":1,
       "line-width":["interpolate",["exponential",1.55],["zoom"],13,2.6,16,7.5,20,23]},
-    "highway_major_casing": {"line-color":"#d9c48f",
+    "highway_major_casing": {"line-color":"#ddd3ba",
       "line-width":["interpolate",["exponential",1.3],["zoom"],10,4.5,13,7.5,16,13,20,27]},
-    "highway_major_inner": {"line-color":"#ffe9a8",
+    "highway_major_inner": {"line-color":"#f7e8b0",
       "line-width":["interpolate",["exponential",1.3],["zoom"],10,2.6,13,5.2,16,10.5,20,24]},
     "highway_major_subtle": {"line-color":"#f2d98c"},
-    "highway_motorway_casing": {"line-color":"#d97c06",
+    "highway_motorway_casing": {"line-color":"#e59a3c",
       "line-width":["interpolate",["exponential",1.4],["zoom"],5.8,2.4,8,4,11,7,14,11,18,19,20,29]},
-    "highway_motorway_inner": {"line-color":"#ffa726",
+    "highway_motorway_inner": {"line-color":"#f9c26b",
       "line-width":["interpolate",["exponential",1.4],["zoom"],5.8,1.4,8,2.6,11,4.6,14,8,18,16,20,26]},
-    "highway_motorway_subtle": {"line-color":"#ffa726"},
+    "highway_motorway_subtle": {"line-color":"#f9c26b"},
     "railway_transit": {"line-color":"#b9c0c7"},
     "railway_transit_dashline": {"line-color":"#e9efe3"},
     "railway_minor": {"line-color":"#b9c0c7"},
@@ -3592,8 +4000,8 @@ function repaintLight(style){
     if (layer.type === "symbol"){
       var isWater = /water/.test(layer.id);
       layer.paint = Object.assign({}, layer.paint, {
-        "text-color": isWater ? "#2f6f9f" : "#3c4a42",
-        "text-halo-color": "rgba(255,255,255,.9)",
+        "text-color": isWater ? "#2f6f9f" : "#5c554b",
+        "text-halo-color": "rgba(248,244,233,.92)",
         "text-halo-width": 1.4,
         "icon-opacity": 0.9
       });
@@ -3853,6 +4261,8 @@ function initMap(style){
     syncViewButtons();
     addPlaceSigns();
     drawTrafficLayer();
+    if (typeof drawBridgeLayers === "function") drawBridgeLayers();
+    if (typeof refreshBridgeTileWays === "function") refreshBridgeTileWays();
     if (typeof renderCommunityMarkers === "function")
       renderCommunityMarkers();
     maybeAutoLocate();
@@ -3866,6 +4276,12 @@ function initMap(style){
      con él (2D = vista aérea desde arriba, nunca parado) */
   map.on("pitch", function(){
     if (typeof syncCarMapPitch === "function") syncCarMapPitch();
+    /* los puentes se levantan con la inclinación: en 2D quedan
+       planos con su sombra, en 3D el tablero sube sobre la calle */
+    if (typeof updateBridgeLift === "function") updateBridgeLift();
+  });
+  map.on("idle", function(){
+    if (typeof refreshBridgeTileWays === "function") refreshBridgeTileWays();
   });
   map.on("dragstart", function(){
     if (nav && nav.active && nav.follow){
@@ -3920,6 +4336,7 @@ function initMap(style){
   map.on("style.load", function(){
     addPlaceSigns();
     drawTrafficLayer();
+    if (typeof drawBridgeLayers === "function") drawBridgeLayers();
     if (routeState) drawRoutes(false);
     if (nav && nav.active) drawNavProgress();
     bringSignsToFront();
@@ -4469,53 +4886,32 @@ function drawGlyph(ctx, glyph, bg){
   }
 }
 function badgeImage(bg, glyph){
+  /* circulito de color con el dibujo blanco de dryve, como los
+     lugares de Apple Maps: sin colita, nombre al lado */
   return canvasImage(function(ctx){
-    /* colita blanca en forma de gota, punta redondeada abajo a la derecha */
-    function tail(dx, dy){
-      ctx.beginPath();
-      ctx.moveTo(64.6+dx, 46.1+dy);
-      ctx.bezierCurveTo(72+dx, 54.3+dy, 77.2+dx, 63.2+dy, 78+dx, 71.3+dy);
-      ctx.bezierCurveTo(78.6+dx, 77.2+dy, 74.3+dx, 80.2+dy, 69.5+dx, 78.4+dy);
-      ctx.bezierCurveTo(60.9+dx, 75.3+dy, 52.8+dx, 71.3+dy, 46.1+dx, 66.1+dy);
-      ctx.lineTo(38+dx, 38+dy);
-      ctx.closePath();
-    }
-    tail(2, 4);
-    ctx.fillStyle = "rgba(0,0,0,.30)"; ctx.fill();
-    tail(0, 0);
-    ctx.fillStyle = "#ffffff"; ctx.fill();
-    ctx.beginPath(); ctx.arc(40,42,34,0,7);
-    ctx.fillStyle = "rgba(0,0,0,.30)"; ctx.fill();
-    ctx.beginPath(); ctx.arc(38,38,34,0,7);
+    ctx.beginPath(); ctx.arc(41,43,34,0,7);
+    ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fill();
+    ctx.beginPath(); ctx.arc(40,40,34,0,7);
     ctx.fillStyle = bg; ctx.fill();
-    ctx.lineWidth = 6; ctx.strokeStyle = "#ffffff"; ctx.stroke();
+    ctx.lineWidth = 5; ctx.strokeStyle = "#ffffff"; ctx.stroke();
     ctx.save();
-    ctx.translate(6,6);
+    ctx.translate(8,8);
     drawGlyph(ctx, glyph, bg);
     ctx.restore();
-  }, 88, 98);
+  }, 80, 80);
 }
 /* píldora blanca pequeña con el logo real (o el nombre en texto plano
    mientras carga / si el logo no existe) */
 function brandPillImage(brand, img){
   return canvasImage(function(ctx, w, h){
-    /* colita blanca del letrero: gota suave con punta redondeada */
-    ctx.beginPath();
-    ctx.moveTo(w-44, h-44);
-    ctx.bezierCurveTo(w-34, h-34, w-28, h-24, w-27, h-16);
-    ctx.bezierCurveTo(w-26.4, h-10, w-31, h-6.5, w-36.5, h-8.2);
-    ctx.bezierCurveTo(w-48, h-11.5, w-59, h-21, w-66, h-32);
-    ctx.lineTo(w-54, h-54);
-    ctx.closePath();
+    roundedRect(ctx, 5, 9, w-10, h-18, 24);
+    ctx.fillStyle = "rgba(0,0,0,.20)"; ctx.fill();
+    roundedRect(ctx, 5, 4, w-10, h-18, 24);
     ctx.fillStyle = "#ffffff"; ctx.fill();
-    roundedRect(ctx, 5, 9, w-10, h-42, 22);
-    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fill();
-    roundedRect(ctx, 5, 4, w-10, h-42, 22);
-    ctx.fillStyle = "#ffffff"; ctx.fill();
-    ctx.lineWidth = 3.5; ctx.strokeStyle = "#cfd9e1"; ctx.stroke();
-    var boxH = h - 42;
+    ctx.lineWidth = 3.5; ctx.strokeStyle = "#d8d2c2"; ctx.stroke();
+    var boxH = h - 18;
     if (img && img.naturalWidth){
-      var maxW = w - 34, maxH = boxH - 18;
+      var maxW = w - 34, maxH = boxH - 16;
       var sc = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
       var dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
       ctx.drawImage(img, (w-dw)/2, 4 + (boxH-dh)/2, dw, dh);
@@ -4529,7 +4925,7 @@ function brandPillImage(brand, img){
       } while (ctx.measureText(brand.label).width > w - 36 && size > 15);
       ctx.fillText(brand.label, w/2, 4 + boxH/2);
     }
-  }, 176, 112);
+  }, 176, 96);
 }
 var brandLogoImgs = {};
 function ensureSignImages(){
@@ -4616,10 +5012,15 @@ function typeIconExpr(){
   return match;
 }
 function signTextPaint(){
+  /* el nombre va al lado del circulito y en el color de su tipo,
+     como en Apple Maps; el halo lo mantiene legible sobre la calle */
+  var expr = ["match", ["coalesce", ["get", "subclass"], ""]];
+  TYPE_SIGNS.forEach(function(t){ expr.push(t.subs, t.bg); });
+  expr.push(layerMode === "light" ? "#5c554b" : "#e8eef4");
   if (layerMode === "light"){
-    return {"text-color":"#24313a", "text-halo-color":"rgba(255,255,255,.92)", "text-halo-width":1.5};
+    return {"text-color":expr, "text-halo-color":"rgba(248,244,233,.94)", "text-halo-width":1.5};
   }
-  return {"text-color":"#f2f6fa", "text-halo-color":"rgba(10,14,18,.92)", "text-halo-width":1.5};
+  return {"text-color":expr, "text-halo-color":"rgba(10,12,14,.92)", "text-halo-width":1.5};
 }
 function bringSignsToFront(){
   if (!map || !map.getLayer) return;
@@ -4919,7 +5320,7 @@ function addPlaceSigns(){
       return {
         "icon-image": ["get", "icon"],
         "icon-size": ["interpolate", ["linear"], ["zoom"]].concat(iconStops),
-        "icon-anchor": "bottom",
+        "icon-anchor": "center",
         "icon-offset": iconOffset,
         "icon-pitch-alignment": "viewport",
         "icon-allow-overlap": false,
@@ -4942,25 +5343,25 @@ function addPlaceSigns(){
         filter: ["!=", ["get", "brand"], ""],
         layout: geoSignLayout([11.2, 0.4, 12.6, 0.5, 14, 0.6],
                               [11.2, 9.5, 13, 10.5, 14, 11],
-                              "top", [0, 0.3], [-17, 3]),
+                              "top", [0, 1.7], [0, 0]),
         paint: signTextPaint()
     });
     addSignLayer({
         id: "geo-place-signs", type: "symbol", source: "dryve-signs-geo",
         minzoom: 11.8, maxzoom: 14.02,
         filter: ["all", ["==", ["get", "brand"], ""], ["==", ["get", "detail"], 0]],
-        layout: geoSignLayout([11.8, 0.46, 13, 0.54, 14, 0.62],
+        layout: geoSignLayout([11.8, 0.52, 13, 0.6, 14, 0.68],
                               [11.8, 10, 14, 11],
-                              "left", [0.35, -1.9], [-11, 7]),
+                              "left", [1.25, 0], [0, 0]),
         paint: signTextPaint()
     });
     addSignLayer({
         id: "geo-place-signs-detail", type: "symbol", source: "dryve-signs-geo",
         minzoom: 13.4, maxzoom: 14.02,
         filter: ["all", ["==", ["get", "brand"], ""], ["==", ["get", "detail"], 1]],
-        layout: geoSignLayout([13.4, 0.44, 14, 0.52],
+        layout: geoSignLayout([13.4, 0.5, 14, 0.58],
                               [13.4, 9.5, 14, 10.5],
-                              "left", [0.3, -1.8], [-11, 7]),
+                              "left", [1.15, 0], [0, 0]),
         paint: signTextPaint()
     });
     addSignLayer({
@@ -4970,8 +5371,8 @@ function addPlaceSigns(){
         layout: {
           "icon-image": brandIconExpr(),
           "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 0.52, 15, 0.64, 17, 0.78, 19, 0.92],
-          "icon-anchor": "bottom",
-          "icon-offset": [-17, 3],
+          "icon-anchor": "center",
+          "icon-offset": [0, 0],
           "icon-pitch-alignment": "viewport",
           "icon-allow-overlap": false,
           "icon-padding": 2,
@@ -4979,7 +5380,7 @@ function addPlaceSigns(){
           "text-font": ["Noto Sans Bold"],
           "text-size": ["interpolate", ["linear"], ["zoom"], 13, 10, 16, 11.5, 19, 13],
           "text-anchor": "top",
-          "text-offset": [0, 0.3],
+          "text-offset": [0, 1.8],
           "text-max-width": 10,
           "text-pitch-alignment": "viewport",
           "text-allow-overlap": false,
@@ -4998,8 +5399,8 @@ function addPlaceSigns(){
         layout: {
           "icon-image": typeIconExpr(),
           "icon-size": ["interpolate", ["linear"], ["zoom"], 14, 0.58, 16, 0.72, 18, 0.88],
-          "icon-anchor": "bottom",
-          "icon-offset": [-11, 7],
+          "icon-anchor": "center",
+          "icon-offset": [0, 0],
           "icon-pitch-alignment": "viewport",
           "icon-allow-overlap": false,
           "icon-padding": 2,
@@ -5007,7 +5408,7 @@ function addPlaceSigns(){
           "text-font": ["Noto Sans Bold"],
           "text-size": ["interpolate", ["linear"], ["zoom"], 14, 10.5, 17, 12],
           "text-anchor": "left",
-          "text-offset": [0.35, -1.9],
+          "text-offset": [1.3, 0],
           "text-max-width": 9,
           "text-pitch-alignment": "viewport",
           "text-allow-overlap": false,
@@ -5024,8 +5425,8 @@ function addPlaceSigns(){
         layout: {
           "icon-image": typeIconExpr(),
           "icon-size": ["interpolate", ["linear"], ["zoom"], 15.5, 0.5, 18, 0.72],
-          "icon-anchor": "bottom",
-          "icon-offset": [-11, 7],
+          "icon-anchor": "center",
+          "icon-offset": [0, 0],
           "icon-pitch-alignment": "viewport",
           "icon-allow-overlap": false,
           "icon-padding": 2,
@@ -5033,7 +5434,7 @@ function addPlaceSigns(){
           "text-font": ["Noto Sans Bold"],
           "text-size": ["interpolate", ["linear"], ["zoom"], 15.5, 10, 18, 11.5],
           "text-anchor": "left",
-          "text-offset": [0.3, -1.8],
+          "text-offset": [1.2, 0],
           "text-max-width": 9,
           "text-pitch-alignment": "viewport",
           "text-allow-overlap": false,
@@ -5155,8 +5556,17 @@ window.addEventListener("resize", positionAttrib);
     startY = null; dy = 0;
     setTimeout(positionAttrib, 380);
   }
-  handle.addEventListener("pointerup", end);
+  var lastHandlePointer = 0;
+  handle.addEventListener("pointerup", function(e){
+    lastHandlePointer = Date.now(); end(e);
+  });
   handle.addEventListener("pointercancel", end);
+  /* con teclado: Enter o Espacio recorren las posiciones */
+  handle.addEventListener("click", function(){
+    if (Date.now() - lastHandlePointer < 600) return;
+    step = (step + 1) % cycle.length;
+    setSnap(cycle[step]);
+  });
 })();
 
 function placeSpec(place){
@@ -5457,7 +5867,7 @@ function cleanPlaceForSave(place){
     lat: place.lat, lng: place.lng, isPin: !!place.isPin
   };
 }
-function openPin(lngLat){
+function openPin(lngLat, pinName){
   if (!lngLat || !isFinite(lngLat.lat) || !isFinite(lngLat.lng)) return;
   lastPinAt = Date.now();
   closeDropdown();
@@ -5465,9 +5875,14 @@ function openPin(lngLat){
   if (routeState) clearRoute();
   var place = {
     id: "pin-" + lngLat.lat.toFixed(6) + "-" + lngLat.lng.toFixed(6),
-    name: "Punto marcado", address: "", cat: null, subclass: null,
+    name: pinName || "Punto marcado", address: "", cat: null, subclass: null,
     lat: lngLat.lat, lng: lngLat.lng, isPin: true
   };
+  markedPlace = {id: place.id, name: "Ubicación marcada",
+    address: "Ubicación marcada", cat: null, subclass: null,
+    lat: place.lat, lng: place.lng, isPin: true};
+  store("dryve.marked", markedPlace);
+  if (typeof renderHomePanel === "function") renderHomePanel();
   selectedPlace = place;
   markSelectedPin();
   placeDestMarker(place);
@@ -6067,6 +6482,316 @@ function subLine(coords, cum, from, to){
   pts.push(pointAt(Math.min(cum[cum.length - 1], to)));
   return pts;
 }
+
+/* ================= puentes y túneles en 3D =================
+   Un puente NO es un cruce: la vía que va por encima se levanta
+   sobre la de abajo (sombra en el suelo, pared lateral y tablero
+   elevado, más alto mientras más inclinado esté el mapa en 3D) y
+   la ruta verde que va por el puente se levanta con él. Debajo,
+   la calle sigue su camino sin tocarlo. Los túneles al revés:
+   se dibujan hundidos, punteados y apagados, y la ruta que pasa
+   por un túnel va punteada por debajo. Sale de las teselas
+   (transportation: brunnel=bridge/tunnel y layer), así que vale
+   para TODOS los puentes y pasos elevados del mapa, no solo uno.
+   Sin cajas de edificios: solo el tablero de la vía. */
+var bridgeTileWays = [];   /* [{kind,cls,level,coords,bbox}] de las teselas */
+var bridgeTileSig = "";
+var bridgeLiftRegistry = {}; /* id -> {frac, shadow} */
+function registerBridgeLift(id, frac, shadow){
+  bridgeLiftRegistry[id] = {frac: frac || 0, shadow: !!shadow};
+}
+function bridgeLiftPx(){
+  if (!map || !map.getPitch) return 0;
+  var s = Math.sin(map.getPitch() * Math.PI / 180) /
+          Math.sin(58 * Math.PI / 180);
+  return 8.5 * Math.max(0, Math.min(1.15, s));
+}
+function updateBridgeLift(){
+  if (!map || !map.getLayer) return;
+  var lift = bridgeLiftPx();
+  Object.keys(bridgeLiftRegistry).forEach(function(id){
+    if (!map.getLayer(id)) return;
+    var item = bridgeLiftRegistry[id];
+    try{
+      if (item.shadow){
+        var s = Math.min(1, lift / 8.5);
+        map.setPaintProperty(id, "line-translate", [2 + 3.5 * s, 3 + 5.5 * s]);
+      } else {
+        map.setPaintProperty(id, "line-translate", [0, -lift * item.frac]);
+      }
+    }catch(e){}
+  });
+}
+function bridgePalette(){
+  if (layerMode === "light") return {
+    motorway:{inner:"#ffa726", casing:"#c96a04", wall:"#9c5203"},
+    major:{inner:"#ffe9a8", casing:"#c9a95e", wall:"#a07c38"},
+    minor:{inner:"#ffffff", casing:"#bfb69c", wall:"#948a6d"},
+    path:{inner:"#efe9d6", casing:"#bfb69c", wall:"#948a6d"},
+    shadow:"rgba(74,60,20,.40)",
+    tunnelCasing:"rgba(96,88,68,.50)", tunnelDash:"#7d7460"};
+  if (layerMode === "satellite") return {
+    motorway:{inner:"#ffb340", casing:"#8a5a08", wall:"#6e4706"},
+    major:{inner:"#8d97a3", casing:"#454e59", wall:"#333b44"},
+    minor:{inner:"#7d8590", casing:"#454e59", wall:"#333b44"},
+    path:{inner:"#a8b0b8", casing:"#454e59", wall:"#333b44"},
+    shadow:"rgba(0,0,0,.55)",
+    tunnelCasing:"rgba(10,14,18,.55)", tunnelDash:"#cfd8e0"};
+  return {
+    motorway:{inner:"#ffb340", casing:"#a86e0a", wall:"#7d5207"},
+    major:{inner:"#aeb9c6", casing:"#2a313b", wall:"#171d24"},
+    minor:{inner:"#525d6b", casing:"#232a33", wall:"#12181f"},
+    path:{inner:"#454f5c", casing:"#232a33", wall:"#12181f"},
+    shadow:"rgba(0,0,0,.55)",
+    tunnelCasing:"rgba(8,12,16,.60)", tunnelDash:"#6d7b8a"};
+}
+var BRIDGE_GROUPS = [
+  {key:"motorway", classes:["motorway"], minzoom:6,
+   innerW:["interpolate",["exponential",1.4],["zoom"],5.8,1.4,8,2.6,11,4.6,14,8,18,16,20,26],
+   casingW:["interpolate",["exponential",1.4],["zoom"],5.8,2.4,8,4,11,7,14,11,18,19,20,29],
+   shadowW:["interpolate",["exponential",1.4],["zoom"],5.8,4,8,6,11,9.5,14,14,18,23,20,33]},
+  {key:"major", classes:["primary","secondary","tertiary","trunk"], minzoom:10,
+   innerW:["interpolate",["exponential",1.3],["zoom"],10,2.6,13,5.2,16,10.5,20,24],
+   casingW:["interpolate",["exponential",1.3],["zoom"],10,4.5,13,7.5,16,13,20,27],
+   shadowW:["interpolate",["exponential",1.3],["zoom"],10,7,13,10.5,16,16.5,20,31]},
+  {key:"minor", classes:["minor","service","track","raceway","busway"], minzoom:11.5,
+   innerW:["interpolate",["exponential",1.55],["zoom"],13,2.4,16,7,20,22],
+   casingW:["interpolate",["exponential",1.55],["zoom"],13,4.6,16,9.6,20,25],
+   shadowW:["interpolate",["exponential",1.55],["zoom"],13,7,16,13,20,29]},
+  {key:"path", classes:["path"], minzoom:13,
+   innerW:["interpolate",["exponential",1.2],["zoom"],13,1.8,20,10],
+   casingW:["interpolate",["exponential",1.2],["zoom"],13,3.6,20,12.5],
+   shadowW:["interpolate",["exponential",1.2],["zoom"],13,5.6,20,16]}
+];
+function brunnelFilter(kind, classes, band){
+  var f = ["all",
+    ["match", ["geometry-type"], ["LineString","MultiLineString"], true, false],
+    ["==", ["get","brunnel"], kind],
+    ["match", ["get","class"], classes, true, false]];
+  /* layer>1 (paso elevado sobre otro puente) se dibuja encima */
+  if (band === "hi") f.push([">", ["to-number", ["get","layer"], 1], 1]);
+  else if (band === "lo") f.push(["<=", ["to-number", ["get","layer"], 1], 1]);
+  return f;
+}
+function drawBridgeLayers(){
+  if (!map || !map.getStyle || !map.getStyle()) return;
+  if (!map.getSource || !map.getSource("openmaptiles")) return;
+  var pal = bridgePalette();
+  var lift = bridgeLiftPx();
+  var beforeId = null;
+  if (map.getLayer("route-alt")) beforeId = "route-alt";
+  else {
+    var layers = map.getStyle().layers || [];
+    for (var i = 0; i < layers.length; i++){
+      if (layers[i].type === "symbol" && !/signs$/.test(layers[i].id)){
+        beforeId = layers[i].id; break;
+      }
+    }
+  }
+  function add(spec, frac, shadow){
+    if (frac != null || shadow) registerBridgeLift(spec.id, frac, shadow);
+    if (map.getLayer(spec.id)){
+      try{
+        if (spec.paint && spec.paint["line-color"] != null)
+          map.setPaintProperty(spec.id, "line-color", spec.paint["line-color"]);
+        if (beforeId) map.moveLayer(spec.id, beforeId);
+      }catch(e){}
+      return;
+    }
+    try{ map.addLayer(spec, beforeId || undefined); }catch(e){}
+  }
+  function lineSpec(id, kind, group, band, width, color, extra){
+    var spec = {
+      id:id, type:"line", source:"openmaptiles",
+      "source-layer":"transportation", minzoom:group.minzoom,
+      filter:brunnelFilter(kind, group.classes, band),
+      layout:{"line-cap":"round", "line-join":"round"},
+      paint:{"line-color":color, "line-width":width}
+    };
+    if (extra) Object.assign(spec.paint, extra);
+    return spec;
+  }
+  /* túneles primero (hundidos), puentes encima de todo lo demás
+     de la calle: así la vía de abajo nunca tapa el tablero */
+  BRIDGE_GROUPS.forEach(function(g){
+    add(lineSpec("dryve-tunnel-" + g.key + "-casing", "tunnel", g, null,
+      g.casingW, pal.tunnelCasing, {"line-opacity":0.85}));
+    add(lineSpec("dryve-tunnel-" + g.key + "-dash", "tunnel", g, null,
+      g.innerW, pal.tunnelDash,
+      {"line-opacity":0.95, "line-dasharray":[1.7,1.7]}));
+  });
+  ["lo","hi"].forEach(function(band){
+    BRIDGE_GROUPS.forEach(function(g){
+      var c = pal[g.key];
+      var base = "dryve-bridge-" + band + "-" + g.key;
+      add(lineSpec(base + "-shadow", "bridge", g, band, g.shadowW, pal.shadow,
+        {"line-opacity":0.6, "line-blur":3,
+         "line-translate":[2,3]}), 0, true);
+      add(lineSpec(base + "-wall33", "bridge", g, band, g.casingW, c.wall,
+        {"line-translate":[0,-lift/3]}), 1/3);
+      add(lineSpec(base + "-wall66", "bridge", g, band, g.casingW, c.wall,
+        {"line-translate":[0,-lift*2/3]}), 2/3);
+      add(lineSpec(base + "-casing", "bridge", g, band, g.casingW, c.casing,
+        {"line-translate":[0,-lift]}), 1);
+      add(lineSpec(base + "-inner", "bridge", g, band, g.innerW, c.inner,
+        {"line-translate":[0,-lift]}), 1);
+    });
+  });
+  updateBridgeLift();
+}
+/* geometría de puentes/túneles de las teselas cargadas: sirve para
+   partir la ruta en tramos elevados (puente), hundidos (túnel) y
+   normales. Se refresca cuando el mapa queda quieto (idle). */
+function refreshBridgeTileWays(){
+  if (!map || !map.querySourceFeatures || !map.getSource("openmaptiles")) return;
+  var feats;
+  try{
+    feats = map.querySourceFeatures("openmaptiles", {
+      sourceLayer:"transportation",
+      filter:["any", ["==",["get","brunnel"],"bridge"],
+                     ["==",["get","brunnel"],"tunnel"]]
+    });
+  }catch(e){ return; }
+  var seen = {}, ways = [];
+  (feats || []).forEach(function(f){
+    var p = f.properties || {}, g = f.geometry || {};
+    if (p.class === "rail" || p.class === "transit" || p.class === "pier")
+      return; /* puentes de tren no levantan la ruta de carros */
+    var lines = g.type === "LineString" ? [g.coordinates]
+      : g.type === "MultiLineString" ? g.coordinates : [];
+    lines.forEach(function(coords){
+      if (!coords || coords.length < 2) return;
+      var key = p.brunnel + "|" + coords.length + "|" +
+        coords[0][0].toFixed(5) + "," + coords[0][1].toFixed(5) + "|" +
+        coords[coords.length-1][0].toFixed(5) + "," +
+        coords[coords.length-1][1].toFixed(5);
+      if (seen[key]) return;
+      seen[key] = true;
+      var minLng = 180, maxLng = -180, minLat = 90, maxLat = -90;
+      coords.forEach(function(c){
+        if (c[0] < minLng) minLng = c[0];
+        if (c[0] > maxLng) maxLng = c[0];
+        if (c[1] < minLat) minLat = c[1];
+        if (c[1] > maxLat) maxLat = c[1];
+      });
+      ways.push({
+        kind:p.brunnel, cls:p.class || "",
+        level:(p.layer != null && isFinite(Number(p.layer))) ? Number(p.layer)
+          : (p.brunnel === "bridge" ? 1 : -1),
+        coords:coords, bbox:[minLng, minLat, maxLng, maxLat]
+      });
+    });
+  });
+  var sig = ways.map(function(w){
+    return w.kind + w.coords.length + w.coords[0][0].toFixed(4) +
+           w.coords[0][1].toFixed(4);
+  }).sort().join(";");
+  if (sig === bridgeTileSig) return;
+  bridgeTileSig = sig;
+  bridgeTileWays = ways;
+  if (typeof routeState !== "undefined" && routeState) drawRoutes(false);
+  if (typeof nav !== "undefined" && nav && nav.active) drawNavProgress();
+}
+function bridgeKindAt(lng, lat, dirBearing, ways){
+  var best = null;
+  var padLat = 18 / 111320;
+  var padLng = 18 / (111320 * Math.cos(lat * Math.PI / 180));
+  for (var i = 0; i < ways.length; i++){
+    var w = ways[i], b = w.bbox;
+    if (lng < b[0] - padLng || lng > b[2] + padLng ||
+        lat < b[1] - padLat || lat > b[3] + padLat) continue;
+    for (var j = 0; j < w.coords.length - 1; j++){
+      var pt = snapSegmentPoint(lat, lng,
+        {lat:w.coords[j][1], lon:w.coords[j][0]},
+        {lat:w.coords[j+1][1], lon:w.coords[j+1][0]}, 0, null);
+      if (!pt || pt.dist > 11) continue;
+      /* si la ruta cruza el puente de lado, va por DEBAJO (o el
+         puente va sobre ella): no es su vía, no se levanta */
+      var d = Math.abs(angleDiff(pt.bearing, dirBearing));
+      if (d > 32 && d < 148) continue;
+      if (!best || pt.dist < best.dist)
+        best = {kind:w.kind, dist:pt.dist, way:w};
+    }
+  }
+  return best;
+}
+function tileWayCumAt(way, lng, lat){
+  var cum = 0, best = null;
+  for (var j = 0; j < way.coords.length - 1; j++){
+    var a = way.coords[j], c = way.coords[j+1];
+    var segLen = haversine(a[1], a[0], c[1], c[0]);
+    var pt = snapSegmentPoint(lat, lng,
+      {lat:a[1], lon:a[0]}, {lat:c[1], lon:c[0]}, 0, null);
+    if (pt && (!best || pt.dist < best.dist))
+      best = {dist:pt.dist, cum:cum + pt.t * segLen};
+    cum += segLen;
+  }
+  return best;
+}
+/* parte una línea (ruta) en tramos: puente / túnel / normal */
+function splitRouteCoords(coords){
+  if (!coords || coords.length < 2 || !bridgeTileWays.length)
+    return [{coords:coords, kind:null}];
+  var minLng = 180, maxLng = -180, minLat = 90, maxLat = -90;
+  coords.forEach(function(c){
+    if (c[0] < minLng) minLng = c[0];
+    if (c[0] > maxLng) maxLng = c[0];
+    if (c[1] < minLat) minLat = c[1];
+    if (c[1] > maxLat) maxLat = c[1];
+  });
+  var ways = bridgeTileWays.filter(function(w){
+    return w.bbox[2] >= minLng - 0.0004 && w.bbox[0] <= maxLng + 0.0004 &&
+           w.bbox[3] >= minLat - 0.0004 && w.bbox[1] <= maxLat + 0.0004;
+  });
+  if (!ways.length) return [{coords:coords, kind:null}];
+  var kinds = [], matched = [];
+  for (var i = 0; i < coords.length - 1; i++){
+    var a = coords[i], c = coords[i+1];
+    var hit = bridgeKindAt((a[0] + c[0]) / 2, (a[1] + c[1]) / 2,
+      bearingBetween(a[1], a[0], c[1], c[0]), ways);
+    kinds.push(hit ? hit.kind : null);
+    matched.push(hit ? hit.way : null);
+  }
+  var runs = [], start = 0;
+  for (var k = 1; k <= kinds.length; k++){
+    if (k === kinds.length || kinds[k] !== kinds[start]){
+      runs.push({from:start, to:k, kind:kinds[start]});
+      start = k;
+    }
+  }
+  runs.forEach(function(run){
+    if (!run.kind) return;
+    var len = 0, distinct = {};
+    for (var i = run.from; i < run.to; i++){
+      len += haversine(coords[i][1], coords[i][0],
+                       coords[i+1][1], coords[i+1][0]);
+      if (matched[i]) distinct[matched[i].coords[0].join(",") + "|" +
+        matched[i].coords.length] = matched[i];
+    }
+    var wayKeys = Object.keys(distinct);
+    if (len < 12){ run.kind = null; return; }
+    /* cruce por debajo en ángulo cerrado: el tramo «sobre» el
+       puente es mucho más largo que lo que avanza a lo largo del
+       puente; eso no es ir por el puente */
+    if (wayKeys.length === 1 && len <= 140){
+      var way = distinct[wayKeys[0]];
+      var p0 = tileWayCumAt(way, coords[run.from][0], coords[run.from][1]);
+      var p1 = tileWayCumAt(way, coords[run.to][0], coords[run.to][1]);
+      if (p0 && p1 && len > Math.abs(p1.cum - p0.cum) * 1.7 + 20)
+        run.kind = null;
+    }
+  });
+  var merged = [];
+  runs.forEach(function(run){
+    var last = merged[merged.length - 1];
+    if (last && last.kind === run.kind) last.to = run.to;
+    else merged.push({from:run.from, to:run.to, kind:run.kind});
+  });
+  return merged.map(function(run){
+    return {coords:coords.slice(run.from, run.to + 1), kind:run.kind};
+  }).filter(function(piece){ return piece.coords.length >= 2; });
+}
+
 function routeFeatures(){
   var features = routeState.routes.map(function(route, idx){
     return {
@@ -6133,7 +6858,22 @@ function routeFeatures(){
       });
     });
   }
-  return features;
+  /* cada tramo se marca: elev=1 si va por un puente (se levanta
+     con el tablero), tun=1 si va por un túnel (punteado, debajo) */
+  var expanded = [];
+  features.forEach(function(f){
+    splitRouteCoords(f.geometry.coordinates).forEach(function(piece){
+      expanded.push({
+        type:"Feature",
+        properties:Object.assign({}, f.properties, {
+          elev:piece.kind === "bridge" ? 1 : 0,
+          tun:piece.kind === "tunnel" ? 1 : 0
+        }),
+        geometry:{type:"LineString", coordinates:piece.coords}
+      });
+    });
+  });
+  return expanded;
 }
 /* calles cercanas con tráfico en vivo de Mapbox, misma escala de colores.
    Las calles sin datos quedan grises, como el mapa normal. */
@@ -6188,12 +6928,14 @@ function drawTrafficLayer(){
         }
       }, before);
     }
+    if (typeof drawBridgeLayers === "function") drawBridgeLayers();
     bringSignsToFront();
   }catch(e){}
 }
 function drawRoutes(fit){
   if (!map || !routeState) return;
   if (map.isStyleLoaded && !map.isStyleLoaded()) return; // style.load lo redibuja
+  if (typeof drawBridgeLayers === "function") drawBridgeLayers();
   var data = {type:"FeatureCollection", features:routeFeatures()};
   var src = map.getSource("dryve-routes");
   if (src){
@@ -6207,57 +6949,111 @@ function drawRoutes(fit){
     if (map.getLayer("route-alt")){
       map.setPaintProperty("route-alt", "line-color", routeAltColor());
     }
+    if (map.getLayer("route-bridge-main")){
+      map.setPaintProperty("route-bridge-main", "line-color", routeMainColor());
+    }
+    if (map.getLayer("route-bridge-casing")){
+      map.setPaintProperty("route-bridge-casing", "line-color", routeCasingColor());
+    }
+    if (map.getLayer("route-tunnel-main")){
+      map.setPaintProperty("route-tunnel-main", "line-color", routeMainColor());
+    }
+    if (map.getLayer("route-alt-bridge")){
+      map.setPaintProperty("route-alt-bridge", "line-color", routeAltColor());
+    }
   } else {
     map.addSource("dryve-routes", {type:"geojson", data:data});
-    map.addLayer({
-      id:"route-alt", type:"line", source:"dryve-routes",
-      filter:["all", ["==", ["get","sel"], 0], ["==", ["get","seg"], 0]],
-      layout:{"line-cap":"round","line-join":"round"},
-      paint:{
-        /* alternativas: gris claro, punteadas y más finas que tu ruta */
-        "line-color":routeAltColor(), "line-opacity":0.9,
-        "line-dasharray":[1.7,1.5],
-        "line-width":["interpolate",["linear"],["zoom"],10,3.6,14,5,17,7]
-      }
-    });
-    map.addLayer({
-      id:"route-main-casing", type:"line", source:"dryve-routes",
-      filter:["==", ["get","sel"], 1],
-      layout:{"line-cap":"round","line-join":"round"},
-      paint:{
-        /* borde blanco (oscuro en modo claro): tu ruta verde lima
-           se separa del mapa y del naranja del tráfico moderado */
-        "line-color":routeCasingColor(), "line-opacity":0.97,
-        "line-width":["interpolate",["linear"],["zoom"],10,12,14,16,17,21]
-      }
-    });
-    map.addLayer({
-      id:"route-main", type:"line", source:"dryve-routes",
-      filter:["==", ["get","sel"], 1],
-      layout:{"line-cap":"round","line-join":"round"},
-      paint:{
-        "line-color":routeMainColor(), "line-opacity":1,
-        "line-width":["interpolate",["linear"],["zoom"],10,7,14,10,17,14]
-      }
-    });
-    map.addLayer({
-      id:"route-traffic-casing", type:"line", source:"dryve-routes",
-      filter:["==", ["get","seg"], 2],
-      layout:{"line-cap":"round","line-join":"round"},
-      paint:{
-        "line-color":["get","color"], "line-opacity":1,
-        "line-width":["interpolate",["linear"],["zoom"],10,12,14,16,17,21]
-      }
-    });
-    map.addLayer({
-      id:"route-traffic", type:"line", source:"dryve-routes",
-      filter:["==", ["get","seg"], 1],
-      layout:{"line-cap":"round","line-join":"round"},
-      paint:{
-        "line-color":["get","color"], "line-opacity":1,
-        "line-width":["interpolate",["linear"],["zoom"],10,7,14,10,17,14]
-      }
-    });
+    /* la ruta por un puente se levanta con el tablero (elev=1,
+       misma altura que el puente); por un túnel va punteada y
+       apagada por debajo (tun=1); el resto, plana como siempre */
+    var lift = (typeof bridgeLiftPx === "function") ? bridgeLiftPx() : 0;
+    var mainW = ["interpolate",["linear"],["zoom"],10,7,14,10,17,14];
+    var casingW = ["interpolate",["linear"],["zoom"],10,12,14,16,17,21];
+    var altW = ["interpolate",["linear"],["zoom"],10,3.6,14,5,17,7];
+    function routeLayer(spec, frac, shadow){
+      if ((frac != null || shadow) &&
+          typeof registerBridgeLift === "function")
+        registerBridgeLift(spec.id, frac, shadow);
+      map.addLayer(spec);
+    }
+    function rl(id, filter, paint){
+      return {id:id, type:"line", source:"dryve-routes", filter:filter,
+        layout:{"line-cap":"round","line-join":"round"}, paint:paint};
+    }
+    var F = function(){ return ["all"].concat([].slice.call(arguments)); };
+    var sel1 = ["==", ["get","sel"], 1], seg0 = ["==", ["get","seg"], 0];
+    var seg1 = ["==", ["get","seg"], 1], seg2 = ["==", ["get","seg"], 2];
+    var elev = ["==", ["get","elev"], 1], flat = ["==", ["get","elev"], 0];
+    var tun = ["==", ["get","tun"], 1], noTun = ["==", ["get","tun"], 0];
+    routeLayer(rl("route-alt", F(["==",["get","sel"],0], seg0, flat), {
+      /* alternativas: gris claro, punteadas y más finas que tu ruta */
+      "line-color":routeAltColor(), "line-opacity":0.9,
+      "line-dasharray":[1.7,1.5], "line-width":altW
+    }));
+    routeLayer(rl("route-bridge-shadow", F(sel1, elev), {
+      "line-color":"rgba(0,0,0,.5)", "line-opacity":0.55, "line-blur":4,
+      "line-width":["interpolate",["linear"],["zoom"],10,17,14,22,17,28],
+      "line-translate":[2,3]
+    }), 0, true);
+    routeLayer(rl("route-bridge-wall33", F(sel1, elev), {
+      "line-color":layerMode === "light" ? "#7d8fa0" : "#5b6b7c",
+      "line-opacity":0.95, "line-width":casingW,
+      "line-translate":[0,-lift/3]
+    }), 1/3);
+    routeLayer(rl("route-bridge-wall66", F(sel1, elev), {
+      "line-color":layerMode === "light" ? "#7d8fa0" : "#5b6b7c",
+      "line-opacity":0.95, "line-width":casingW,
+      "line-translate":[0,-lift*2/3]
+    }), 2/3);
+    routeLayer(rl("route-alt-bridge", F(["==",["get","sel"],0], seg0, elev), {
+      "line-color":routeAltColor(), "line-opacity":0.9,
+      "line-dasharray":[1.7,1.5], "line-width":altW,
+      "line-translate":[0,-lift]
+    }), 1);
+    routeLayer(rl("route-main-casing", F(sel1, flat, noTun), {
+      /* borde blanco (oscuro en modo claro): tu ruta verde lima
+         se separa del mapa y del naranja del tráfico moderado */
+      "line-color":routeCasingColor(), "line-opacity":0.97,
+      "line-width":casingW
+    }));
+    routeLayer(rl("route-bridge-casing", F(sel1, elev), {
+      "line-color":routeCasingColor(), "line-opacity":0.97,
+      "line-width":casingW, "line-translate":[0,-lift]
+    }), 1);
+    routeLayer(rl("route-tunnel-casing", F(sel1, tun), {
+      "line-color":layerMode === "light" ? "rgba(70,64,48,.55)" : "rgba(8,12,16,.6)",
+      "line-opacity":0.9, "line-width":casingW
+    }));
+    routeLayer(rl("route-main", F(sel1, flat, noTun), {
+      "line-color":routeMainColor(), "line-opacity":1, "line-width":mainW
+    }));
+    routeLayer(rl("route-bridge-main", F(sel1, elev), {
+      "line-color":routeMainColor(), "line-opacity":1,
+      "line-width":mainW, "line-translate":[0,-lift]
+    }), 1);
+    routeLayer(rl("route-tunnel-main", F(sel1, tun), {
+      "line-color":routeMainColor(), "line-opacity":0.55,
+      "line-dasharray":[1.4,1.4], "line-width":mainW
+    }));
+    routeLayer(rl("route-traffic-casing", F(seg2, flat, noTun), {
+      "line-color":["get","color"], "line-opacity":1, "line-width":casingW
+    }));
+    routeLayer(rl("route-bridge-traffic-casing", F(seg2, elev), {
+      "line-color":["get","color"], "line-opacity":1,
+      "line-width":casingW, "line-translate":[0,-lift]
+    }), 1);
+    routeLayer(rl("route-traffic", F(seg1, flat, noTun), {
+      "line-color":["get","color"], "line-opacity":1, "line-width":mainW
+    }));
+    routeLayer(rl("route-bridge-traffic", F(seg1, elev), {
+      "line-color":["get","color"], "line-opacity":1,
+      "line-width":mainW, "line-translate":[0,-lift]
+    }), 1);
+    routeLayer(rl("route-tunnel-traffic", F(seg1, tun), {
+      "line-color":["get","color"], "line-opacity":0.7,
+      "line-dasharray":[1.4,1.4], "line-width":mainW
+    }));
+    if (typeof updateBridgeLift === "function") updateBridgeLift();
     if (!routeClickBound){
       routeClickBound = true;
       map.on("click", "route-alt", function(e){
@@ -8234,6 +9030,7 @@ function renderMenuLists(){
   icons();
   bindRows(sEl, saved);
   bindRows(rEl, recents);
+  if (typeof renderHomePanel === "function") renderHomePanel();
   sEl.querySelectorAll(".del").forEach(function(del){
     del.addEventListener("click", function(e){
       e.stopPropagation();
@@ -8304,7 +9101,7 @@ function exitSearchMode(opts){
   searchOpen = false;
   document.body.classList.remove("search-open");
   setSearchChromeInert(false);
-  input.placeholder = "¿Para dónde?";
+  input.placeholder = "Where to? ¿Para dónde?";
   if (opts.clear){
     input.value = "";
     $("#search-clear").classList.remove("show");
@@ -8458,7 +9255,7 @@ window.addEventListener("resize", function(){
     searchOpen = false;
     document.body.classList.remove("search-open");
     setSearchChromeInert(false);
-    input.placeholder = "¿Para dónde?";
+    input.placeholder = "Where to? ¿Para dónde?";
     if (dropdownMode === "home"){
       dropdown.classList.remove("open", "closing");
       dropdownMode = null;
@@ -9051,6 +9848,17 @@ function computeSnap(lat, lng, ways, mode){
     }
   });
   if (!candidates.length) return null;
+  /* puente peatonal sobre la calle o paso bajo ella: si ya vas en
+     un nivel, el otro nivel no te roba el punto aunque el GPS
+     caiga justo encima en el mapa */
+  if (currentSnap && currentSnap.way && currentSnap.mode === mode){
+    var curLvl2 = wayLevel(currentSnap.way.tags);
+    candidates.forEach(function(c){
+      if (String(c.way.id) !== String(currentSnap.way.id) &&
+          wayLevel(c.way.tags) !== curLvl2 &&
+          !waysConnected(currentSnap.way, c.way)) c.dist += 45;
+    });
+  }
   function nearest(list, scoreFn){
     var best = null, bestScore = Infinity;
     list.forEach(function(c){
@@ -9164,6 +9972,28 @@ function waysConnected(a, b){
         return true;
   return false;
 }
+function wayLevel(tags){
+  tags = tags || {};
+  var lvl = parseInt(tags.layer, 10);
+  if (!isFinite(lvl)) lvl = 0;
+  var bridge = String(tags.bridge || "").toLowerCase();
+  var tunnel = String(tags.tunnel || "").toLowerCase();
+  if (bridge && bridge !== "no") lvl = Math.max(lvl, 1);
+  if (tunnel && tunnel !== "no") lvl = Math.min(lvl, -1);
+  return lvl;
+}
+/* ¿saltar de la vía actual a esta sería teletransportarse entre
+   niveles? Un puente NO es un cruce: la calle de abajo pasa por
+   debajo sin tocarlo, así que en pleno puente no se puede «girar»
+   hacia ella ni al revés. Solo se cambia de nivel donde las vías
+   se tocan de verdad (extremos del puente, rampas, salidas). */
+function levelJumpBlocked(cur, cand){
+  if (!cur || !cand || !cur.way || !cand.way) return false;
+  if (String(cur.wayId) === String(cand.wayId)) return false;
+  var curLvl = cur.level != null ? cur.level : wayLevel(cur.way.tags);
+  var newLvl = cand.level != null ? cand.level : wayLevel(cand.way.tags);
+  return newLvl !== curLvl && !waysConnected(cur.way, cand.way);
+}
 function carSnapCandidates(lat, lng, ways, heading, speed){
   var byWay = {};
   var cur = carMatch.snap;
@@ -9214,12 +10044,23 @@ function carSnapCandidates(lat, lng, ways, heading, speed){
                  cur.heading != null &&
                  Math.abs(angleDiff(roadHeading, cur.heading)) < 28)
           score -= 10;
+        /* otro nivel sin tocarse (puente sobre calle, calle sobre
+           túnel): no es un cruce, no se salta entre niveles */
+        if (String(cur.wayId) !== String(way.id)){
+          var curLvl = cur.level != null ? cur.level
+            : wayLevel((cur.way || {}).tags);
+          var lvl = wayLevel(tags);
+          if (lvl !== curLvl && cur.way && !waysConnected(cur.way, way))
+            score += 70;
+          else if (Math.abs(lvl - curLvl) > 1) score += 25;
+        }
       }
       var cand = {
         mode:"car", kind:"road", lat:pt.lat, lng:pt.lng, dist:pt.dist,
         way:way, wayId:way.id, offset:0, side:null, sideSign:1,
         sourceLat:lat, sourceLng:lng, heading:roadHeading,
-        dirSign:dirSign, cum:cumAt, hDiff:hDiff, score:score
+        dirSign:dirSign, cum:cumAt, hDiff:hDiff, score:score,
+        level:wayLevel(tags)
       };
       var prev = byWay[String(way.id)];
       if (!prev || cand.score < prev.score) byWay[String(way.id)] = cand;
@@ -9347,7 +10188,7 @@ function updateCarSnap(lat, lng, ways){
     var clearTurn = speed > 2.5 && best.hDiff < 25 &&
                     curCand.hDiff > 60 && best.dist <= 18 &&
                     curDist >= best.dist + 8;
-    if (clearTurn && best.dist <= engage){
+    if (clearTurn && best.dist <= engage && !levelJumpBlocked(cur, best)){
       return accept(best);
     } else if (decisivelyBetter && best.dist <= engage){
       if (sustained(best, turning ? 700 : 2600)) return accept(best);
@@ -9360,8 +10201,12 @@ function updateCarSnap(lat, lng, ways){
   /* el GPS se alejó de la vía actual más allá del ruido perdonable */
   if (best && String(best.wayId) !== String(cur.wayId) &&
       best.dist <= engage && best.dist < curDist - 12){
-    /* cambio solo si se sostiene: un brinco no basta */
-    if (curDist > 110 || sustained(best, curDist > stay + 25 ? 900 : 2000))
+    /* cambio solo si se sostiene: un brinco no basta. Y entre
+       niveles (del puente a la calle de abajo) menos todavía:
+       ahí no hay cruce, así que exige mucho más sostenido */
+    var blocked = levelJumpBlocked(cur, best);
+    if ((curDist > 110 && !blocked) || curDist > 175 ||
+        sustained(best, blocked ? 2600 : (curDist > stay + 25 ? 900 : 2000)))
       return accept(best);
     return cur; /* mientras tanto, sigue en su vía */
   }
@@ -10355,7 +11200,14 @@ function updateUserCarRotation(){
   var rot = userMarker.getElement().querySelector(".uc-rot");
   if (rot) rot.style.transform = "rotate(" + yaw + "deg)";
 }
+var homeHadLoc = false;
 function setUserLoc(lat, lng, heading, speed){
+  if (!homeHadLoc){
+    homeHadLoc = true;
+    setTimeout(function(){
+      if (typeof renderHomePanel === "function") renderHomePanel();
+    }, 60);
+  }
   /* con el filtro GPS vivo, manda la posición filtrada/dibujada (sin
      saltos); las lecturas sueltas solo siembran cuando no hay filtro */
   var hasGps = gps.filt &&
@@ -10703,19 +11555,44 @@ function drawNavProgress(){
   }
   if (nav.projPoint && nav.projPoint.dist <= 45)
     pts.push([nav.projPoint.lng, nav.projPoint.lat]);
-  var data = {type: "FeatureCollection", features: pts.length > 1 ? [{
-    type: "Feature", properties: {},
-    geometry: {type: "LineString", coordinates: pts}
-  }] : []};
+  var doneFeatures = [];
+  if (pts.length > 1 && typeof splitRouteCoords === "function"){
+    splitRouteCoords(pts).forEach(function(piece){
+      doneFeatures.push({
+        type: "Feature",
+        properties: {elev: piece.kind === "bridge" ? 1 : 0,
+                     tun: piece.kind === "tunnel" ? 1 : 0},
+        geometry: {type: "LineString", coordinates: piece.coords}
+      });
+    });
+  } else if (pts.length > 1){
+    doneFeatures.push({type: "Feature", properties: {elev:0, tun:0},
+      geometry: {type: "LineString", coordinates: pts}});
+  }
+  var data = {type: "FeatureCollection", features: doneFeatures};
   var src = map.getSource("dryve-progress");
   if (src){ src.setData(data); return; }
   map.addSource("dryve-progress", {type: "geojson", data: data});
+  var doneW = ["interpolate", ["linear"], ["zoom"], 10, 5.5, 14, 8, 17, 11.5];
+  var doneLift = (typeof bridgeLiftPx === "function") ? bridgeLiftPx() : 0;
   map.addLayer({
     id: "route-done", type: "line", source: "dryve-progress",
+    filter: ["==", ["get","elev"], 0],
     layout: {"line-cap": "round", "line-join": "round"},
     paint: {
       "line-color": "#5b6b7c", "line-opacity": 0.95,
-      "line-width": ["interpolate", ["linear"], ["zoom"], 10, 5.5, 14, 8, 17, 11.5]
+      "line-width": doneW
+    }
+  });
+  if (typeof registerBridgeLift === "function")
+    registerBridgeLift("route-done-bridge", 1, false);
+  map.addLayer({
+    id: "route-done-bridge", type: "line", source: "dryve-progress",
+    filter: ["==", ["get","elev"], 1],
+    layout: {"line-cap": "round", "line-join": "round"},
+    paint: {
+      "line-color": "#5b6b7c", "line-opacity": 0.95,
+      "line-width": doneW, "line-translate": [0, -doneLift]
     }
   });
 }
@@ -11247,12 +12124,12 @@ $("#nav-side").addEventListener("click", function(e){
   }
 });
 
-/* ================= compañero: el logo de dryve =================
-   El logo de dryve con ojos y boca simple: parpadea y mueve la
-   boca mientras su burbuja larga cuenta chistes, datos curiosos
-   reales y comentarios de tu ruta. Se calla cerca de los giros
-   para no tapar maniobras. Es el mismo en carro, caminando y
-   en bici. */
+/* ================= Drily, tu compañero de ruta =================
+   Drily es el logo de dryve con ojos y boca simple: parpadea y
+   mueve la boca mientras su burbuja larga cuenta chistes, datos
+   curiosos reales y comentarios de tu ruta, con voz aguda pero
+   humana (nada de robot). Se calla cerca de los giros para no
+   tapar maniobras. Es el mismo en carro, caminando y en bici. */
 function companionSVG(){
   /* el logo de dryve tal cual (burbuja lima, anillo blanco y la
      colita larga y completa hacia abajo a la derecha, como en
@@ -11369,6 +12246,9 @@ function companionRoutePhrase(){
 }
 function companionPick(){
   companionCount++;
+  if (companionCount === 1)
+    return {kind:"¡Hola!", text:"¡Hola! Soy Drily, tu compañero de ruta. Yo te acompaño con chistes, datos curiosos y cómo va el camino. ¡Vamos!"};
+
   if (companionCount % 3 === 1){
     var route = companionRoutePhrase();
     if (route) return {kind:"Tu ruta", text:route};
@@ -11405,7 +12285,9 @@ function speakCompanion(text){
   try{
     var u = new SpeechSynthesisUtterance(text);
     u.lang = "es";
-    u.rate = 1.05;
+    /* la voz de Drily: aguda pero humana y natural, sin robot */
+    u.pitch = 1.35;
+    u.rate = 1.0;
     u.volume = 0.85;
     var voices = window.speechSynthesis.getVoices() || [];
     for (var i = 0; i < voices.length; i++){
@@ -11454,10 +12336,10 @@ function setCompanion(on, announce){
   if (!companionOn){
     companionClearTimers();
     companionHideBubble();
-    if (announce) toast("Compañero apagado. Lo enciendes otra vez en el menú, en «Compañero de ruta».", 3800);
+    if (announce) toast("Drily apagado. Lo enciendes otra vez en el menú, en «Drily, tu compañero de ruta».", 3800);
   } else {
     syncCompanionCar();
-    if (announce) toast("Compañero encendido: te cuenta chistes y datos mientras navegas.");
+    if (announce) toast("Drily encendido: te cuenta chistes y datos mientras navegas.");
     if (nav && nav.active) companionSchedule(2500);
   }
 }
@@ -14641,6 +15523,7 @@ function setHwPlace(kind, place){
   if (kind === "home") homePlace = place; else workPlace = place;
   store(kind === "home" ? "dryve.home" : "dryve.work", place);
   renderHomeWork();
+  if (typeof renderHomePanel === "function") renderHomePanel();
 }
 function renderHomeWork(){
   var box = $("#homework-box");
@@ -19025,6 +19908,368 @@ calculateRoute = function(place, origin, waypoints){
   }
   _calculateRoute(place, origin, waypoints);
 };
+
+
+/* ================= panel principal estilo Apple Maps =================
+   Como el dibujo de Emir sobre la captura: arriba el logo de dryve
+   con Drily a la izquierda, el buscador «Where to? ¿Para dónde?» con
+   micrófono y el avatar a la derecha; debajo Sugerencias, Lugares
+   con círculos grandes (Trabajo, Escuela, Casa, Ubicación marcada)
+   con su distancia, Recientes, Tus guías con la tarjeta Favoritos y
+   los botones Compartir mi ubicación, Marcar mi ubicación y
+   Reportar un problema. Todo con datos reales del dispositivo:
+   recientes, guardados, casa/trabajo y la ubicación marcada. */
+var homePlacesData = [];
+function homeCircle(icon, color, size){
+  return '<span class="hic-circle" style="background:' + color + '">' +
+    wicon(icon, size || 21) + '</span>';
+}
+function homePlaceCircle(place){
+  var spec = placeSpec(place);
+  return homeCircle(spec[0], spec[1], 21);
+}
+function homeDistSub(place, fallback){
+  if (place && userLoc)
+    return fmtDist(haversine(userLoc.lat, userLoc.lng, place.lat, place.lng));
+  return fallback || "";
+}
+function homeRowHTML(place, sub, idx){
+  var d = userLoc
+    ? fmtDist(haversine(userLoc.lat, userLoc.lng, place.lat, place.lng)) : "";
+  return '<button class="home-row" data-home-place="' + idx + '">' +
+    homePlaceCircle(place) +
+    '<span class="hrow-main"><span class="hrow-name">' + esc(place.name) +
+    '</span><span class="hrow-sub">' + esc(sub || place.address || "") +
+    '</span></span>' +
+    (d ? '<span class="hrow-dist">' + d + '</span>' : '') +
+    '<span class="hrow-dots" aria-hidden="true">···</span></button>';
+}
+function renderHomePanel(){
+  var body = $("#home-body");
+  if (!body) return;
+  /* Drily preside el panel: el logo de dryve con ojos y boca simple */
+  var pin = $("#logo-pin");
+  if (pin && !pin.dataset.drily){
+    pin.dataset.drily = "1";
+    pin.innerHTML = companionSVG();
+  }
+  /* avatar: inicial de la cuenta o personita de invitado */
+  var avatar = $("#btn-menu");
+  if (avatar){
+    var initial = (typeof accountUser !== "undefined" && accountUser &&
+                   accountUser.email)
+      ? accountUser.email.charAt(0).toUpperCase() : "";
+    if (avatar.dataset.initial !== initial){
+      avatar.dataset.initial = initial;
+      avatar.innerHTML = initial ? esc(initial) : wicon("user", 24);
+      icons();
+    }
+  }
+  homePlacesData = [];
+  function reg(place){ homePlacesData.push(place); return homePlacesData.length - 1; }
+  var html = "";
+
+  /* ---- Sugerencias ---- */
+  html += '<section class="home-sec" aria-label="Sugerencias">' +
+    '<div class="home-sec-head"><h2>Sugerencias</h2>' +
+    '<span class="hsh-chev" aria-hidden="true">›</span></div>';
+  if (recents.length){
+    var sug = recents[0];
+    html += '<div class="home-card">' +
+      homeRowHTML(sug, "Visto recientemente", reg(sug)) + '</div>';
+  } else if (saved.length){
+    var sug2 = saved[0];
+    html += '<div class="home-card">' +
+      homeRowHTML(sug2, "En tus favoritos", reg(sug2)) + '</div>';
+  } else {
+    html += '<div class="home-card"><button class="home-row" data-home-action="search">' +
+      homeCircle("search", "#65a30d", 21) +
+      '<span class="hrow-main"><span class="hrow-name">Busca tu primer lugar</span>' +
+      '<span class="hrow-sub">Escríbelo o dilo por voz</span></span>' +
+      '<span class="hrow-dots" aria-hidden="true">···</span></button></div>';
+  }
+  html += '</section>';
+
+  /* ---- Lugares: círculos grandes ---- */
+  var circles = [
+    {key:"work", name:"Trabajo", icon:"briefcase", color:"#ff9500",
+     place:workPlace, addSub:"Añadir"},
+    {key:"school", name:"Escuela", icon:"cap", color:"#a9743f",
+     place:null, sub:"Cerca de ti"},
+    {key:"home", name:"Casa", icon:"home", color:"#14b8a6",
+     place:homePlace, addSub:"Añadir"},
+    {key:"marked", name:"Ubicación marcada", icon:"pin", color:"#ff2d55",
+     place:markedPlace, addSub:"Añadir"},
+    {key:"favorites", name:"Favoritos", icon:"star", color:"#f5b921",
+     place:null, sub:saved.length
+       ? saved.length + (saved.length === 1 ? " lugar" : " lugares")
+       : "Sin lugares"}
+  ];
+  html += '<section class="home-sec" aria-label="Lugares">' +
+    '<div class="home-sec-head"><h2>Lugares</h2>' +
+    '<span class="hsh-chev" aria-hidden="true">›</span>' +
+    '<span class="hsh-spacer"></span>' +
+    '<button class="hsh-action" data-home-action="pinned">Ver todo</button></div>' +
+    '<div class="home-places">' +
+    circles.map(function(c){
+      var isAdd = !c.place && c.addSub;
+      var sub = c.place
+        ? homeDistSub(c.place,
+            c.place.name !== c.name ? c.place.name : "Guardado")
+        : (c.sub || c.addSub || "");
+      var label = c.place && c.key !== "marked" && c.place.name &&
+                  c.place.name !== c.name ? c.place.name : c.name;
+      return '<button class="home-place' + (isAdd ? " add" : "") +
+        '" data-home-circle="' + c.key + '" aria-label="' + esc(c.name) +
+        (isAdd ? ": añadir" : "") + '">' +
+        '<span class="hp-circle" style="' +
+        (isAdd ? "color:" + c.color : "background:" + c.color) + '">' +
+        wicon(c.icon, 33) + '</span>' +
+        '<span class="hp-name">' + esc(label) + '</span>' +
+        '<span class="hp-sub">' + esc(sub) + '</span></button>';
+    }).join("") + '</div></section>';
+
+  /* ---- Recientes ---- */
+  html += '<section class="home-sec" aria-label="Recientes">' +
+    '<div class="home-sec-head"><h2>Recientes</h2>' +
+    '<span class="hsh-chev" aria-hidden="true">›</span>' +
+    '<span class="hsh-spacer"></span>' +
+    (recents.length
+      ? '<button class="hsh-action" data-home-action="clear-recents">Borrar</button>'
+      : '') + '</div>';
+  if (recents.length){
+    html += '<div class="home-card">' + recents.slice(0, 4).map(function(p){
+      return homeRowHTML(p, p.address || "Visto recientemente", reg(p));
+    }).join("") + '</div>';
+  } else {
+    html += '<div class="home-card"><p class="home-empty">' +
+      'Los lugares que abras aparecerán aquí, con su dirección y su distancia.</p></div>';
+  }
+  html += '</section>';
+
+  /* ---- Tus guías ---- */
+  var pts = $("#points-balance") ? $("#points-balance").textContent : "0";
+  html += '<section class="home-sec" aria-label="Tus guías">' +
+    '<div class="home-sec-head"><h2>Tus guías</h2>' +
+    '<span class="hsh-chev" aria-hidden="true">›</span></div>' +
+    '<div class="home-guides">' +
+    '<button class="guide-card" data-home-action="favorites" aria-label="Guía Favoritos">' +
+      '<span class="gc-dots" aria-hidden="true">···</span>' +
+      '<span class="gc-ic">' + wicon("star", 92) + '</span>' +
+      '<span class="gc-spacer"></span>' +
+      '<span class="gc-name">Favoritos</span>' +
+      '<span class="gc-sub">' + (saved.length
+        ? saved.length + (saved.length === 1 ? " lugar" : " lugares")
+        : "Guarda un lugar y sale aquí") + '</span></button>' +
+    '<button class="guide-card lime" data-home-action="garage" aria-label="Mi garaje de carros">' +
+      '<span class="gc-dots" aria-hidden="true">···</span>' +
+      '<span class="gc-ic">' + wicon("car", 92) + '</span>' +
+      '<span class="gc-spacer"></span>' +
+      '<span class="gc-name">Mi garaje</span>' +
+      '<span class="gc-sub">' + esc(pts) + ' puntos</span></button>' +
+    '</div></section>';
+
+  /* ---- acciones ---- */
+  html += '<div class="home-actions">' +
+    '<button class="home-action" data-home-action="share-loc">' +
+      '<span class="ha-ic">' + wicon("share", 23) + '</span>' +
+      '<span class="ha-label">Compartir mi ubicación</span></button>' +
+    '<button class="home-action" data-home-action="mark-loc">' +
+      '<span class="ha-ic">' + wicon("pin", 23) + '</span>' +
+      '<span class="ha-label">Marcar mi ubicación</span></button>' +
+    '<button class="home-action" data-home-action="report">' +
+      '<span class="ha-ic">' + wicon("warning", 23) + '</span>' +
+      '<span class="ha-label">Reportar un problema</span></button>' +
+    '</div>' +
+    '<p class="home-foot">dryve beta · Where to? ¿Para dónde?<br>' +
+    'Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' +
+    ' · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a></p>';
+
+  body.innerHTML = html;
+  icons();
+
+  body.querySelectorAll("[data-home-place]").forEach(function(row){
+    row.addEventListener("click", function(){
+      var place = homePlacesData[parseInt(row.dataset.homePlace, 10)];
+      if (place) selectPlace(place, true);
+    });
+  });
+  body.querySelectorAll("[data-home-circle]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var key = btn.dataset.homeCircle;
+      if (key === "work" || key === "home"){
+        var place = key === "home" ? homePlace : workPlace;
+        if (place) selectPlace(place, true);
+        else showHomeWorkPicker(key);
+      } else if (key === "school"){
+        var chip = document.querySelector('#chips [data-cat="escuela"]');
+        if (chip) chip.click();
+      } else if (key === "marked"){
+        if (markedPlace) selectPlace(markedPlace, true);
+        else homeMarkMyLocation();
+      } else if (key === "favorites"){
+        homeOpenFavorites();
+      }
+    });
+  });
+  body.querySelectorAll("[data-home-action]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var action = btn.dataset.homeAction;
+      if (action === "search"){
+        var input = $("#search-input");
+        if (input) input.focus();
+      } else if (action === "pinned"){
+        renderMenuLists();
+        setMenu(true);
+        setTimeout(function(){
+          var sec = document.getElementById("menu-sec-pinned");
+          if (sec) sec.scrollIntoView({behavior:"smooth", block:"start"});
+        }, 80);
+      } else if (action === "clear-recents"){
+        recents = [];
+        store("dryve.recents", recents);
+        renderMenuLists();
+        toast("Recientes borrados");
+      } else if (action === "favorites"){
+        homeOpenFavorites();
+      } else if (action === "garage"){
+        var pill = $("#points-pill");
+        if (pill) pill.click();
+      } else if (action === "share-loc"){
+        homeShareMyLocation();
+      } else if (action === "mark-loc"){
+        homeMarkMyLocation();
+      } else if (action === "report"){
+        homeReportProblem();
+      }
+    });
+  });
+}
+function homeOpenFavorites(){
+  if (saved.length){
+    showList("Favoritos", "Tus lugares guardados en dryve", saved.slice());
+  } else {
+    toast("Todavía no guardaste ningún lugar. Abre un lugar y toca Guardar.", 3600);
+  }
+}
+function homeGetLocation(cb){
+  if (userLoc){ cb(userLoc); return; }
+  if (!("geolocation" in navigator)){
+    toast("Este dispositivo no comparte ubicación con el navegador.");
+    return;
+  }
+  toast("Buscando tu ubicación…");
+  navigator.geolocation.getCurrentPosition(
+    function(pos){
+      setUserLoc(pos.coords.latitude, pos.coords.longitude);
+      cb({lat: pos.coords.latitude, lng: pos.coords.longitude});
+    },
+    function(err){
+      toast(err && err.code === 1
+        ? "Permiso de ubicación denegado. Actívalo en los ajustes del navegador."
+        : "No se pudo obtener tu ubicación ahora.", 3600);
+    },
+    {enableHighAccuracy:true, timeout:15000, maximumAge:10000}
+  );
+}
+function homeShareMyLocation(){
+  homeGetLocation(function(loc){
+    sharePlace({name:"Mi ubicación", address:"", isPin:true,
+                lat:loc.lat, lng:loc.lng});
+  });
+}
+function homeMarkMyLocation(){
+  homeGetLocation(function(loc){
+    openPin({lat:loc.lat, lng:loc.lng}, "Ubicación marcada");
+    if (map) map.easeTo({center:[loc.lng, loc.lat], duration:600});
+  });
+}
+function homeReportProblem(){
+  var at = userLoc || (map
+    ? {lat:map.getCenter().lat, lng:map.getCenter().lng} : null);
+  if (!at){ toast("El mapa todavía está cargando"); return; }
+  openPin({lat:at.lat, lng:at.lng});
+  var btn = $("#missing-place-btn");
+  if (btn) btn.click();
+}
+/* arrastrar la rayita de arriba del panel (la del dibujo no, la
+   real): baja hasta dejar solo el buscador visible, sube igual, con
+   posición intermedia y animación suave. En iPad el panel baja
+   desde arriba; en teléfono la hoja sube desde abajo. Un toque en
+   la rayita recorre las posiciones una a una. */
+(function(){
+  var panel = $("#home-panel"), handle = $("#home-handle");
+  if (!panel || !handle) return;
+  var startY = null, startH = 0, moved = false, step = 0;
+  var cycle = ["full", "half", "peek", "half"];
+  function isPhone(){ return window.innerWidth <= 700; }
+  function snapHeights(){
+    var h = window.innerHeight;
+    return [{name:"peek", h:92},
+            {name:"half", h:isPhone() ? Math.min(h * 0.40, 380)
+                                      : Math.min(h * 0.64, 660)},
+            {name:"full", h:h - 24}];
+  }
+  function setSnap(name){
+    panel.classList.remove("peek", "half", "full");
+    panel.classList.add(name);
+    document.body.classList.toggle("home-full", isPhone() && name === "full");
+  }
+  setSnap(isPhone() ? "half" : "full");
+  step = isPhone() ? 1 : 0;
+  var wasPhone = isPhone(), resizeTimer = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){
+      if (isPhone() === wasPhone) return;
+      wasPhone = isPhone();
+      setSnap(wasPhone ? "half" : "full");
+      step = wasPhone ? 1 : 0;
+    }, 180);
+  });
+  handle.addEventListener("pointerdown", function(e){
+    startY = e.clientY; moved = false;
+    startH = panel.getBoundingClientRect().height;
+    try{ handle.setPointerCapture(e.pointerId); }catch(err){}
+    panel.style.transition = "none";
+  });
+  handle.addEventListener("pointermove", function(e){
+    if (startY === null) return;
+    /* bajar la rayita lo deja solo con el buscador; subirla lo abre */
+    var dy = startY - e.clientY;
+    if (Math.abs(dy) > 4) moved = true;
+    var h = Math.max(84, Math.min(window.innerHeight - 16, startH + dy));
+    panel.style.height = h + "px";
+  });
+  function end(){
+    if (startY === null) return;
+    var h = panel.getBoundingClientRect().height;
+    panel.style.transition = "";
+    panel.style.height = "";
+    startY = null;
+    if (!moved){
+      step = (step + 1) % cycle.length;
+      setSnap(cycle[step]);
+      return;
+    }
+    var best = snapHeights()[1], bestDiff = Infinity;
+    snapHeights().forEach(function(snap){
+      var diff = Math.abs(snap.h - h);
+      if (diff < bestDiff){ bestDiff = diff; best = snap; }
+    });
+    setSnap(best.name);
+    step = cycle.indexOf(best.name);
+  }
+  handle.addEventListener("pointerup", end);
+  handle.addEventListener("pointercancel", end);
+})();
+/* distancias del panel al día sin reconstruirlo a cada lectura GPS */
+setInterval(function(){
+  if (document.hidden || searchOpen) return;
+  if (document.body.classList.contains("nav-on")) return;
+  renderHomePanel();
+}, 45000);
+renderHomePanel();
 
 
 renderAccountBox();
